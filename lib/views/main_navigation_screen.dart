@@ -4,6 +4,8 @@ import 'home_screen.dart';
 import 'locations_screen.dart';
 import 'map_screen.dart';
 import 'saved_screen.dart';
+import '../viewmodels/destination_viewmodel.dart';
+import 'profile_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -25,14 +27,39 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          const [
+            'CampusGuide',
+            'Campus Map',
+            'Saved Locations',
+            'Campus Locations',
+          ][_selectedIndex],
+        ),
+        leading: IconButton(
+          tooltip: 'Profile',
+          icon: const Icon(Icons.account_circle_outlined),
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const ProfileScreen()),
+            );
+          },
+        ),
+      ),
       body: IndexedStack(index: _selectedIndex, children: _screens),
+
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
+
         onDestinationSelected: (index) {
+          DestinationViewModel.shared.clearSearch();
+
           setState(() {
             _selectedIndex = index;
           });
         },
+
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),

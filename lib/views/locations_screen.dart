@@ -13,6 +13,7 @@ class LocationsScreen extends StatefulWidget {
 
 class _LocationsScreenState extends State<LocationsScreen> {
   final DestinationViewModel _viewModel = DestinationViewModel.shared;
+  final TextEditingController _searchController = TextEditingController();
 
   String _selectedCategory = 'All';
 
@@ -27,6 +28,20 @@ class _LocationsScreenState extends State<LocationsScreen> {
   void initState() {
     super.initState();
     _viewModel.loadDestinations();
+    _viewModel.addListener(_syncSearchField);
+  }
+
+  void _syncSearchField() {
+    if (_viewModel.searchQuery.isEmpty && _searchController.text.isNotEmpty) {
+      _searchController.clear();
+    }
+  }
+
+  @override
+  void dispose() {
+    _viewModel.removeListener(_syncSearchField);
+    _searchController.dispose();
+    super.dispose();
   }
 
   void _openDestination(Destination destination) {
@@ -42,7 +57,7 @@ class _LocationsScreenState extends State<LocationsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Campus Locations')),
+      appBar: null,
       body: AnimatedBuilder(
         animation: _viewModel,
         builder: (context, child) {
@@ -57,6 +72,7 @@ class _LocationsScreenState extends State<LocationsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 TextField(
+                  controller: _searchController,
                   onChanged: _viewModel.searchDestinations,
                   decoration: InputDecoration(
                     hintText: 'Search campus locations',

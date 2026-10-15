@@ -13,11 +13,26 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final DestinationViewModel _viewModel = DestinationViewModel.shared;
+  final TextEditingController _searchController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     _viewModel.loadDestinations();
+    _viewModel.addListener(_syncSearchField);
+  }
+
+  void _syncSearchField() {
+    if (_viewModel.searchQuery.isEmpty && _searchController.text.isNotEmpty) {
+      _searchController.clear();
+    }
+  }
+
+  @override
+  void dispose() {
+    _viewModel.removeListener(_syncSearchField);
+    _searchController.dispose();
+    super.dispose();
   }
 
   void _openDestination(Destination destination) {
@@ -35,7 +50,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('CampusGuide'), centerTitle: true),
+      appBar: null,
       body: AnimatedBuilder(
         animation: _viewModel,
         builder: (context, child) {
@@ -51,7 +66,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 16),
+
                 TextField(
+                  controller: _searchController,
                   onChanged: _viewModel.searchDestinations,
                   decoration: InputDecoration(
                     hintText: 'Search classrooms, offices, facilities',

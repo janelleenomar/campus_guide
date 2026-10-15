@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/destination.dart';
-import '../repositories/destination_repository.dart';
+import '../viewmodels/destination_viewmodel.dart';
 import 'destination_details_screen.dart';
 
 class MapScreen extends StatefulWidget {
@@ -12,7 +12,7 @@ class MapScreen extends StatefulWidget {
 }
 
 class _MapScreenState extends State<MapScreen> {
-  final DestinationRepository _repository = DestinationRepository();
+  final DestinationViewModel _viewModel = DestinationViewModel.shared;
 
   String _selectedFilter = 'All';
 
@@ -20,7 +20,7 @@ class _MapScreenState extends State<MapScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final allDestinations = _repository.getDestinations();
+    final allDestinations = _viewModel.allDestinations;
 
     final destinations = _selectedFilter == 'All'
         ? allDestinations
@@ -29,7 +29,7 @@ class _MapScreenState extends State<MapScreen> {
           }).toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Campus Map')),
+      appBar: null,
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(

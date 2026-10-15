@@ -8,7 +8,11 @@ class DestinationViewModel extends ChangeNotifier {
   final DestinationRepository _repository = DestinationRepository();
 
   List<Destination> _destinations = [];
+
+  List<Destination> get allDestinations => List.unmodifiable(_destinations);
+
   String _searchQuery = '';
+  String get searchQuery => _searchQuery;
   Destination? _selectedDestination;
 
   List<Destination> get destinations {
@@ -38,6 +42,11 @@ class DestinationViewModel extends ChangeNotifier {
 
   void searchDestinations(String query) {
     _searchQuery = query.trim();
+    notifyListeners();
+  }
+
+  void clearSearch() {
+    _searchQuery = '';
     notifyListeners();
   }
 

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../viewmodels/destination_viewmodel.dart';
@@ -12,9 +11,7 @@ class SavedScreen extends StatelessWidget {
     final viewModel = DestinationViewModel.shared;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Saved Locations'),
-      ),
+      appBar: null,
       body: AnimatedBuilder(
         animation: viewModel,
         builder: (context, child) {
@@ -27,11 +24,7 @@ class SavedScreen extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(
-                      Icons.bookmark_border,
-                      size: 80,
-                      color: Colors.green,
-                    ),
+                    Icon(Icons.bookmark_border, size: 80, color: Colors.green),
                     SizedBox(height: 16),
                     Text(
                       'No Saved Locations Yet',
@@ -60,26 +53,18 @@ class SavedScreen extends StatelessWidget {
 
               return Card(
                 child: ListTile(
-                  leading: const Icon(
-                    Icons.bookmark,
-                    color: Colors.green,
-                  ),
+                  leading: const Icon(Icons.bookmark, color: Colors.green),
                   title: Text(destination.name),
                   subtitle: Text(
                     '${destination.building} • ${destination.floor}',
                   ),
-                  trailing: const Icon(
-                    Icons.arrow_forward_ios,
-                    size: 16,
-                  ),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                   onTap: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
                         builder: (context) =>
-                            DestinationDetailsScreen(
-                          destination: destination,
-                        ),
+                            DestinationDetailsScreen(destination: destination),
                       ),
                     );
                   },
