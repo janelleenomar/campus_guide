@@ -18,73 +18,219 @@ class DestinationReachedScreen extends StatelessWidget {
         title: const Text('Destination Reached'),
         automaticallyImplyLeading: false,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(
-              Icons.check_circle_outline,
-              size: 100,
-              color: Colors.green,
-            ),
-            const SizedBox(height: 24),
-            const Text(
-              'You have arrived!',
-              style: TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.bold,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const SizedBox(height: 30),
+
+              // Success icon
+              Container(
+                height: 120,
+                width: 120,
+                decoration: BoxDecoration(
+                  color: Colors.green.shade50,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.check_circle_rounded,
+                  size: 85,
+                  color: Colors.green.shade600,
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              destination.name,
-              style: const TextStyle(fontSize: 20),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'You have reached your destination.',
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 32),
-            Card(
-              child: Column(
-                children: [
-                  ListTile(
-                    leading: const Icon(Icons.apartment),
-                    title: const Text('Building'),
-                    subtitle: Text(destination.building),
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.layers_outlined),
-                    title: const Text('Floor'),
-                    subtitle: Text(destination.floor),
-                  ),
-                ],
+
+              const SizedBox(height: 28),
+
+              const Text(
+                'You Have Arrived!',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 27,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
-            const SizedBox(height: 32),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
+
+              const SizedBox(height: 10),
+
+              Text(
+                'You have reached your selected destination.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Colors.grey.shade600,
+                  height: 1.5,
+                ),
+              ),
+
+              const SizedBox(height: 28),
+
+              // Destination summary
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: Colors.green.shade50,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: Colors.green.shade100,
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    Icon(
+                      Icons.location_on_rounded,
+                      size: 35,
+                      color: Colors.green.shade700,
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    Text(
+                      destination.name,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 21,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+
+                    const SizedBox(height: 8),
+
+                    Text(
+                      destination.category,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Colors.green.shade800,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 24),
+
+              // Location information
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Location Information',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              _buildInfoTile(
+                icon: Icons.apartment_outlined,
+                label: 'Building',
+                value: destination.building,
+              ),
+
+              const SizedBox(height: 10),
+
+              _buildInfoTile(
+                icon: Icons.layers_outlined,
+                label: 'Floor',
+                value: destination.floor,
+              ),
+
+              const SizedBox(height: 32),
+
+              // Return home
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () {
+                    Navigator.of(context).popUntil(
+                      (route) => route.isFirst,
+                    );
+                  },
+                  icon: const Icon(Icons.home_outlined),
+                  label: const Text('Go Back Home'),
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 16,
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 8),
+
+              TextButton.icon(
                 onPressed: () {
                   Navigator.of(context).popUntil(
                     (route) => route.isFirst,
                   );
                 },
-                child: const Text('Go Back Home'),
+                icon: const Icon(Icons.search),
+                label: const Text('Search Another Location'),
               ),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).popUntil(
-                  (route) => route.isFirst,
-                );
-              },
-              child: const Text('Search Another Location'),
-            ),
-          ],
+
+              const SizedBox(height: 12),
+            ],
+          ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildInfoTile({
+    required IconData icon,
+    required String label,
+    required String value,
+  }) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade50,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: Colors.grey.shade200,
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            icon,
+            color: Colors.green.shade700,
+            size: 24,
+          ),
+
+          const SizedBox(width: 14),
+
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.grey.shade600,
+                  ),
+                ),
+
+                const SizedBox(height: 4),
+
+                Text(
+                  value,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
