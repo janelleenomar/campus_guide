@@ -16,17 +16,18 @@ class DestinationViewModel extends ChangeNotifier {
   Destination? _selectedDestination;
 
   List<Destination> get destinations {
-    if (_searchQuery.isEmpty) {
-      return _destinations;
-    }
+    final query = _searchQuery.toLowerCase();
+
+    if (query.isEmpty) return _destinations;
 
     return _destinations.where((destination) {
-      return destination.name.toLowerCase().contains(
-            _searchQuery.toLowerCase(),
-          ) ||
-          destination.building.toLowerCase().contains(
-            _searchQuery.toLowerCase(),
-          );
+      return [
+        destination.name,
+        destination.building,
+        destination.floor,
+        destination.description,
+        destination.category,
+      ].any((field) => field.toLowerCase().contains(query));
     }).toList();
   }
 

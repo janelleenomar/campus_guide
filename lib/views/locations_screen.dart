@@ -74,9 +74,17 @@ class _LocationsScreenState extends State<LocationsScreen> {
                 TextField(
                   controller: _searchController,
                   onChanged: _viewModel.searchDestinations,
+
                   decoration: InputDecoration(
                     hintText: 'Search campus locations',
                     prefixIcon: const Icon(Icons.search),
+                    suffixIcon: _viewModel.searchQuery.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.clear),
+                            tooltip: 'Clear search',
+                            onPressed: _viewModel.clearSearch,
+                          )
+                        : null,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -103,9 +111,12 @@ class _LocationsScreenState extends State<LocationsScreen> {
                   ),
                 ),
                 const SizedBox(height: 20),
-                const Text(
-                  'All Locations',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                Text(
+                  'Locations (${destinations.length})',
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 Expanded(
