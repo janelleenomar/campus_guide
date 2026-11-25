@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../models/destination.dart';
 import '../viewmodels/destination_viewmodel.dart';
@@ -15,13 +16,25 @@ class MapScreen extends StatefulWidget {
 class _MapScreenState extends State<MapScreen> {
   final DestinationViewModel _viewModel = DestinationViewModel.shared;
 
+  static const Color primaryGreen = Color(0xFF16A34A);
+  static const Color darkGreen = Color(0xFF166534);
+  static const Color lightGreen = Color(0xFFDCFCE7);
+
   String _selectedFilter = 'All';
+  String _selectedFloor = 'Ground Floor';
 
   final List<String> _filters = [
     'All',
     'Classrooms',
     'Offices',
     'Facilities',
+  ];
+
+  final List<String> _floors = [
+    'Ground Floor',
+    '7th Floor',
+    '10th Floor',
+    '16th Floor',
   ];
 
   @override
@@ -34,161 +47,265 @@ class _MapScreenState extends State<MapScreen> {
   Widget build(BuildContext context) {
     final allDestinations = _viewModel.allDestinations;
 
-    final destinations = _selectedFilter == 'All'
-        ? allDestinations
-        : allDestinations.where((destination) {
-            return destination.category == _selectedFilter;
-          }).toList();
+    final destinations = allDestinations.where((destination) {
+      final matchesFilter = _selectedFilter == 'All' ||
+          destination.category == _selectedFilter;
 
-    return Padding(
+      final matchesFloor = destination.floor == _selectedFloor;
+
+      return matchesFilter && matchesFloor;
+    }).toList();
+
+    return ListView(
       padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Map preview
-          Container(
-            width: double.infinity,
-            height: 190,
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: Colors.green.shade50,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.green.shade100),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.map_outlined,
-                  size: 65,
-                  color: Colors.green.shade700,
+      children: [
+        const Text(
+          'Select Floor',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+
+        const SizedBox(height: 12),
+
+        // Floor Selector
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: _floors.map((floor) {
+              final isSelected = _selectedFloor == floor;
+              final isAvailable = floor == 'Ground Floor';
+
+              return Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ChoiceChip(
+                  label: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(floor),
+                      if (!isAvailable) ...[
+                        const SizedBox(width: 5),
+                        Icon(
+                          Icons.lock_outline,
+                          size: 14,
+                          color: isSelected
+                              ? Colors.white
+                              : Colors.grey.shade600,
+                        ),
+                      ],
+                    ],
+                  ),
+                  selected: isSelected,
+                  selectedColor: primaryGreen,
+                  backgroundColor: Colors.grey.shade100,
+                  labelStyle: TextStyle(
+                    color: isSelected ? Colors.white : Colors.black87,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  onSelected: (_) {
+                    if (!isAvailable) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('$floor map is coming soon!'),
+                          duration: const Duration(seconds: 2),
+                        ),
+                      );
+                      return;
+                    }
+
+                    setState(() {
+                      _selectedFloor = floor;
+                    });
+                  },
                 ),
-                const SizedBox(height: 12),
-                const Text(
-                  'Campus Map Preview',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
+              );
+            }).toList(),
+          ),
+        ),
+
+        const SizedBox(height: 18),
+
+        // Interactive Floor Map
+        Container(
+          width: double.infinity,
+          height: 220,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: Colors.grey.shade200),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: InteractiveViewer(
+                    minScale: 1.0,
+                    maxScale: 5.0,
+                    panEnabled: true,
+                    scaleEnabled: true,
+                    boundaryMargin: const EdgeInsets.all(80),
+                    child: SvgPicture.asset(
+                      'assets/maps/ground_floor.svg',
+                      fit: BoxFit.contain,
+                      placeholderBuilder: (context) => const Center(
+                        child: CircularProgressIndicator(
+                          color: primaryGreen,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  'The interactive campus map will be added '
-                  'once the actual campus map data is available.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey.shade700,
+
+                // Maximize Button
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: Material(
+                    color: Colors.white,
+                    elevation: 3,
+                    borderRadius: BorderRadius.circular(10),
+                    child: IconButton(
+                      tooltip: 'View Full Screen',
+                      icon: const Icon(
+                        Icons.fullscreen,
+                        color: primaryGreen,
+                      ),
+                      onPressed: () {
+                        _openFullScreenMap(context);
+                      },
+                    ),
                   ),
                 ),
               ],
             ),
           ),
+        ),
 
-          const SizedBox(height: 22),
+        const SizedBox(height: 22),
 
-          const Text(
-            'Explore by Category',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
+        // Category Heading
+        const Text(
+          'Explore by Category',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
           ),
+        ),
 
-          const SizedBox(height: 12),
+        const SizedBox(height: 12),
 
-          // Category filters
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: _filters.map((filter) {
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    label: Text(filter),
-                    selected: _selectedFilter == filter,
-                    onSelected: (_) {
-                      setState(() {
-                        _selectedFilter = filter;
-                      });
-                    },
+        // Category Filters
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: _filters.map((filter) {
+              final isSelected = _selectedFilter == filter;
+
+              return Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ChoiceChip(
+                  label: Text(filter),
+                  selected: isSelected,
+                  selectedColor: primaryGreen,
+                  backgroundColor: Colors.grey.shade100,
+                  labelStyle: TextStyle(
+                    color: isSelected ? Colors.white : Colors.black87,
+                    fontWeight: FontWeight.w500,
                   ),
-                );
-              }).toList(),
-            ),
+                  onSelected: (_) {
+                    setState(() {
+                      _selectedFilter = filter;
+                    });
+                  },
+                ),
+              );
+            }).toList(),
           ),
+        ),
 
-          const SizedBox(height: 18),
+        const SizedBox(height: 18),
 
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
+        // Available Locations Header
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const Flexible(
+              child: Text(
                 'Available Locations',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              Text(
-                '${destinations.length} found',
-                style: TextStyle(
-                  color: Colors.grey.shade600,
-                  fontSize: 13,
-                ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              '${destinations.length} found',
+              style: TextStyle(
+                color: Colors.grey.shade600,
+                fontSize: 13,
               ),
-            ],
-          ),
+            ),
+          ],
+        ),
 
-          const SizedBox(height: 10),
+        const SizedBox(height: 10),
 
-          // Destination list
-          Expanded(
-            child: destinations.isEmpty
-                ? Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.location_off_outlined,
-                          size: 48,
-                          color: Colors.grey.shade400,
-                        ),
-                        const SizedBox(height: 12),
-                        const Text(
-                          'No locations found',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'Try selecting another category.',
-                          style: TextStyle(
-                            color: Colors.grey.shade600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-                : ListView.builder(
-                    itemCount: destinations.length,
-                    itemBuilder: (context, index) {
-                      final destination = destinations[index];
-
-                      return _buildLocationCard(
-                        context,
-                        destination,
-                      );
-                    },
+        // Destination List
+        if (destinations.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 35),
+            child: Column(
+              children: [
+                Icon(
+                  Icons.location_off_outlined,
+                  size: 48,
+                  color: Colors.grey.shade400,
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'No locations found',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
                   ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'No locations available on $_selectedFloor.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.grey.shade600,
+                  ),
+                ),
+              ],
+            ),
+          )
+        else
+          ...destinations.map(
+            (destination) => _buildLocationCard(
+              context,
+              destination,
+            ),
           ),
-        ],
+      ],
+    );
+  }
+
+  // Open Full-Screen Map
+  void _openFullScreenMap(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const FullScreenMap(),
       ),
     );
   }
 
+  // Location Card
   Widget _buildLocationCard(
     BuildContext context,
     Destination destination,
@@ -198,7 +315,9 @@ class _MapScreenState extends State<MapScreen> {
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: Colors.grey.shade200),
+        side: BorderSide(
+          color: Colors.grey.shade200,
+        ),
       ),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(
@@ -206,10 +325,10 @@ class _MapScreenState extends State<MapScreen> {
           vertical: 6,
         ),
         leading: CircleAvatar(
-          backgroundColor: Colors.green.shade50,
+          backgroundColor: lightGreen,
           child: Icon(
             _getCategoryIcon(destination.category),
-            color: Colors.green.shade700,
+            color: darkGreen,
           ),
         ),
         title: Text(
@@ -229,6 +348,7 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
+  // Category Icons
   IconData _getCategoryIcon(String category) {
     switch (category) {
       case 'Classrooms':
@@ -242,6 +362,7 @@ class _MapScreenState extends State<MapScreen> {
     }
   }
 
+  // Open Destination Details
   void _openDestination(
     BuildContext context,
     Destination destination,
@@ -251,8 +372,102 @@ class _MapScreenState extends State<MapScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) =>
-            DestinationDetailsScreen(destination: destination),
+        builder: (context) => DestinationDetailsScreen(
+          destination: destination,
+        ),
+      ),
+    );
+  }
+}
+
+// FULL-SCREEN MAP PAGE
+class FullScreenMap extends StatefulWidget {
+  const FullScreenMap({super.key});
+
+  @override
+  State<FullScreenMap> createState() => _FullScreenMapState();
+}
+
+class _FullScreenMapState extends State<FullScreenMap> {
+  static const Color primaryGreen = Color(0xFF16A34A);
+
+  final TransformationController _transformationController =
+      TransformationController();
+
+  @override
+  void dispose() {
+    _transformationController.dispose();
+    super.dispose();
+  }
+
+  void _resetMap() {
+    _transformationController.value = Matrix4.identity();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () {
+            Navigator.pop(context);
+          },
+        ),
+        title: const Text(
+          'Ground Floor Map',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 18,
+          ),
+        ),
+        actions: [
+          IconButton(
+            tooltip: 'Reset Map',
+            icon: const Icon(
+              Icons.center_focus_strong,
+              color: primaryGreen,
+            ),
+            onPressed: _resetMap,
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return InteractiveViewer(
+              transformationController: _transformationController,
+              minScale: 0.5,
+              maxScale: 8.0,
+              panEnabled: true,
+              scaleEnabled: true,
+              boundaryMargin: const EdgeInsets.all(200),
+              child: SizedBox(
+                width: constraints.maxWidth,
+                height: constraints.maxHeight,
+                child: SvgPicture.asset(
+                  'assets/maps/ground_floor.svg',
+                  fit: BoxFit.contain,
+                  placeholderBuilder: (context) => const Center(
+                    child: CircularProgressIndicator(
+                      color: primaryGreen,
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        backgroundColor: primaryGreen,
+        foregroundColor: Colors.white,
+        tooltip: 'Reset Map',
+        onPressed: _resetMap,
+        child: const Icon(Icons.center_focus_strong),
       ),
     );
   }

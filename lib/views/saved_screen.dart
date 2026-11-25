@@ -18,60 +18,81 @@ class SavedScreen extends StatelessWidget {
         final savedDestinations = viewModel.savedDestinations;
 
         return Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Screen heading
               const Text(
-                'Your Saved Locations',
+                'Saved Locations',
                 style: TextStyle(
-                  fontSize: 22,
+                  fontSize: 26,
                   fontWeight: FontWeight.bold,
+                  color: Color(0xFF202A24),
                 ),
               ),
 
               const SizedBox(height: 6),
 
               Text(
-                'Keep your frequently visited campus places '
+                'Keep your favorite campus places '
                 'within easy reach.',
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: 14,
                   color: Colors.grey.shade600,
                 ),
               ),
 
-              const SizedBox(height: 20),
+              const SizedBox(height: 24),
 
+              // Saved locations heading and count
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text(
-                    'Bookmarks',
+                    'Your Bookmarks',
                     style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF202A24),
                     ),
                   ),
-                  Text(
-                    '${savedDestinations.length} saved',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: Colors.grey.shade600,
+
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 7,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE8F3E9),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      '${savedDestinations.length} saved',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF176B3A),
+                      ),
                     ),
                   ),
                 ],
               ),
 
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
 
+              // Saved locations list
               Expanded(
                 child: savedDestinations.isEmpty
                     ? _buildEmptyState()
-                    : ListView.builder(
+                    : ListView.separated(
+                        padding: const EdgeInsets.only(bottom: 20),
                         itemCount: savedDestinations.length,
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(height: 12),
                         itemBuilder: (context, index) {
-                          final destination = savedDestinations[index];
+                          final destination =
+                              savedDestinations[index];
 
                           return _buildSavedCard(
                             context,
@@ -95,20 +116,33 @@ class SavedScreen extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.bookmark_border_rounded,
-              size: 72,
-              color: Colors.green.shade300,
+            Container(
+              height: 100,
+              width: 100,
+              decoration: const BoxDecoration(
+                color: Color(0xFFE8F3E9),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.bookmark_border_rounded,
+                size: 48,
+                color: Color(0xFF21834A),
+              ),
             ),
-            const SizedBox(height: 16),
+
+            const SizedBox(height: 20),
+
             const Text(
               'No Saved Locations Yet',
               style: TextStyle(
                 fontSize: 19,
                 fontWeight: FontWeight.bold,
+                color: Color(0xFF202A24),
               ),
             ),
+
             const SizedBox(height: 8),
+
             Text(
               'Explore campus locations and bookmark '
               'the places you want to find easily.',
@@ -116,6 +150,7 @@ class SavedScreen extends StatelessWidget {
               style: TextStyle(
                 color: Colors.grey.shade600,
                 fontSize: 13,
+                height: 1.5,
               ),
             ),
           ],
@@ -130,55 +165,110 @@ class SavedScreen extends StatelessWidget {
     Destination destination,
   ) {
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: EdgeInsets.zero,
+      color: Colors.white,
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: Colors.grey.shade200),
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(
+          color: Color(0xFFE9EEEA),
+        ),
       ),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 8,
-        ),
-        leading: CircleAvatar(
-          backgroundColor: Colors.green.shade50,
-          child: Icon(
-            _getCategoryIcon(destination.category),
-            color: Colors.green.shade700,
-          ),
-        ),
-        title: Text(
-          destination.name,
-          style: const TextStyle(
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Text(
-            '${destination.building} • ${destination.floor}',
-          ),
-        ),
-        trailing: IconButton(
-          tooltip: 'Remove from saved locations',
-          icon: const Icon(
-            Icons.bookmark,
-            color: Colors.green,
-          ),
-          onPressed: () {
-            viewModel.toggleSaved(destination.id);
-          },
-        ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
         onTap: () {
           Navigator.push(
             context,
             MaterialPageRoute(
               builder: (context) =>
-                  DestinationDetailsScreen(destination: destination),
+                  DestinationDetailsScreen(
+                    destination: destination,
+                  ),
             ),
           );
         },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 14,
+          ),
+          child: Row(
+            children: [
+              // Category icon
+              Container(
+                height: 54,
+                width: 54,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE8F3E9),
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: Icon(
+                  _getCategoryIcon(destination.category),
+                  color: const Color(0xFF176B3A),
+                  size: 27,
+                ),
+              ),
+
+              const SizedBox(width: 14),
+
+              // Destination information
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      destination.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF202A24),
+                      ),
+                    ),
+
+                    const SizedBox(height: 5),
+
+                    Text(
+                      '${destination.building} • ${destination.floor}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey.shade600,
+                      ),
+                    ),
+
+                    const SizedBox(height: 7),
+
+                    Text(
+                      destination.category,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF21834A),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(width: 8),
+
+              // Remove bookmark
+              IconButton(
+                tooltip: 'Remove from saved locations',
+                onPressed: () {
+                  viewModel.toggleSaved(destination.id);
+                },
+                icon: const Icon(
+                  Icons.bookmark_rounded,
+                  color: Color(0xFF21834A),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

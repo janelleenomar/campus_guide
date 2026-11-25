@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../models/destination.dart';
@@ -13,11 +12,14 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final DestinationViewModel _viewModel =
-      DestinationViewModel.shared;
+  final DestinationViewModel _viewModel = DestinationViewModel.shared;
 
-  final TextEditingController _searchController =
-      TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
+
+  static const Color primaryGreen = Color(0xFF16A34A);
+  static const Color darkGreen = Color(0xFF166534);
+  static const Color lightGreen = Color(0xFFDCFCE7);
+  static const Color paleGreen = Color(0xFFF0FDF4);
 
   @override
   void initState() {
@@ -64,12 +66,31 @@ class _HomeScreenState extends State<HomeScreen> {
         final destinations = _viewModel.destinations;
 
         return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Campus Banner
-              _buildCampusBanner(),
+              // CampusGuide Branding
+              _buildBrandHeader(),
+
+              const SizedBox(height: 28),
+
+              // Welcome Heading
+              const Text(
+                'Where would you like to go?',
+                style: TextStyle(
+                  fontSize: 23,
+                  fontWeight: FontWeight.bold,
+                  color: darkGreen,
+                ),
+              ),
+
+              const SizedBox(height: 7),
+
+              const Text(
+                'Explore your campus and find your destination.',
+                style: TextStyle(fontSize: 14, color: Colors.black54),
+              ),
 
               const SizedBox(height: 22),
 
@@ -78,21 +99,17 @@ class _HomeScreenState extends State<HomeScreen> {
 
               const SizedBox(height: 30),
 
-              // Popular Locations Header
+              // Popular Locations Heading
               Row(
                 children: [
-                  const Icon(
-                    Icons.star_rounded,
-                    color: Color(0xFF21834A),
-                    size: 27,
-                  ),
+                  const Icon(Icons.star_rounded, color: primaryGreen, size: 27),
                   const SizedBox(width: 9),
                   const Text(
                     'Popular Locations',
                     style: TextStyle(
                       fontSize: 21,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF202A24),
+                      color: darkGreen,
                     ),
                   ),
                 ],
@@ -105,8 +122,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 _buildEmptyState()
               else
                 ...destinations.map(
-                  (destination) =>
-                      _buildLocationCard(destination),
+                  (destination) => _buildLocationCard(destination),
                 ),
 
               const SizedBox(height: 14),
@@ -120,122 +136,49 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildCampusBanner() {
-    return Container(
-      height: 225,
-      width: double.infinity,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        color: const Color(0xFF176B3A),
-      ),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          // Optional campus photo.
-          // If the image is unavailable, the green background is used.
-          Image.asset(
-            'assets/images/campus_banner.jpg',
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) {
-              return Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      Color(0xFF145C35),
-                      Color(0xFF3B9B61),
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                ),
-                child: const Align(
-                  alignment: Alignment.centerRight,
-                  child: Icon(
-                    Icons.account_balance_rounded,
-                    size: 145,
-                    color: Colors.white24,
-                  ),
-                ),
-              );
-            },
+  Widget _buildBrandHeader() {
+    return Row(
+      children: [
+        Container(
+          height: 49,
+          width: 49,
+          decoration: BoxDecoration(
+            color: lightGreen,
+            borderRadius: BorderRadius.circular(15),
           ),
+          child: const Icon(
+            Icons.location_on_rounded,
+            color: primaryGreen,
+            size: 30,
+          ),
+        ),
 
-          Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  Colors.black.withOpacity(0.68),
-                  Colors.black.withOpacity(0.10),
-                ],
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
+        const SizedBox(width: 12),
+
+        const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'CampusGuide',
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.w800,
+                color: darkGreen,
+                letterSpacing: -0.8,
               ),
             ),
-          ),
-
-          Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Text(
-                  'Find Your Way\nAround Campus',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 27,
-                    height: 1.15,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                const SizedBox(height: 10),
-
-                const Text(
-                  'Discover buildings, offices,\nand facilities with ease.',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
-                    height: 1.4,
-                  ),
-                ),
-
-                const SizedBox(height: 16),
-
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 9,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'Explore Campus',
-                        style: TextStyle(
-                          color: Color(0xFF176B3A),
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      SizedBox(width: 7),
-                      Icon(
-                        Icons.arrow_forward_rounded,
-                        size: 18,
-                        color: Color(0xFF176B3A),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+            SizedBox(height: 2),
+            Text(
+              'Explore your campus with ease',
+              style: TextStyle(
+                fontSize: 12,
+                color: Colors.black54,
+                fontWeight: FontWeight.w500,
+              ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 
@@ -249,7 +192,7 @@ class _HomeScreenState extends State<HomeScreen> {
         hintText: 'Search for a location...',
         prefixIcon: const Icon(
           Icons.search_rounded,
-          color: Color(0xFF176B3A),
+          color: primaryGreen,
           size: 27,
         ),
         suffixIcon: _viewModel.searchQuery.isNotEmpty
@@ -263,27 +206,18 @@ class _HomeScreenState extends State<HomeScreen> {
             : null,
         filled: true,
         fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(
-          vertical: 17,
-        ),
+        contentPadding: const EdgeInsets.symmetric(vertical: 17),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(30),
-          borderSide: const BorderSide(
-            color: Color(0xFFE0E5E1),
-          ),
+          borderSide: const BorderSide(color: Color(0xFFF3D5E3)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(30),
-          borderSide: const BorderSide(
-            color: Color(0xFFE0E5E1),
-          ),
+          borderSide: const BorderSide(color: Color(0xFFF3D5E3)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(30),
-          borderSide: const BorderSide(
-            color: Color(0xFF21834A),
-            width: 1.5,
-          ),
+          borderSide: const BorderSide(color: primaryGreen, width: 1.5),
         ),
       ),
     );
@@ -295,12 +229,10 @@ class _HomeScreenState extends State<HomeScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(19),
-        border: Border.all(
-          color: const Color(0xFFE9EEEA),
-        ),
+        border: Border.all(color: const Color(0xFFF3DDE7)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.035),
+            color: primaryGreen.withOpacity(0.045),
             blurRadius: 8,
             offset: const Offset(0, 3),
           ),
@@ -310,30 +242,25 @@ class _HomeScreenState extends State<HomeScreen> {
         borderRadius: BorderRadius.circular(19),
         onTap: () => _openDestination(destination),
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 14,
-            vertical: 15,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
           child: Row(
             children: [
-              // Category Icon
               Container(
                 height: 58,
                 width: 58,
                 decoration: const BoxDecoration(
-                  color: Color(0xFFE8F3E9),
+                  color: lightGreen,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   _getCategoryIcon(destination.category),
-                  color: const Color(0xFF176B3A),
+                  color: primaryGreen,
                   size: 29,
                 ),
               ),
 
               const SizedBox(width: 14),
 
-              // Destination Information
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -343,7 +270,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF202A24),
+                        color: darkGreen,
                       ),
                     ),
                     const SizedBox(height: 5),
@@ -360,17 +287,16 @@ class _HomeScreenState extends State<HomeScreen> {
 
               const SizedBox(width: 8),
 
-              // Arrow
               Container(
                 height: 38,
                 width: 38,
                 decoration: const BoxDecoration(
-                  color: Color(0xFFE8F3E9),
+                  color: lightGreen,
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.chevron_right_rounded,
-                  color: Color(0xFF176B3A),
+                  color: primaryGreen,
                   size: 25,
                 ),
               ),
@@ -386,22 +312,19 @@ class _HomeScreenState extends State<HomeScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
-        color: const Color(0xFFF3F7F3),
+        color: paleGreen,
         borderRadius: BorderRadius.circular(18),
       ),
       child: const Column(
         children: [
-          Icon(
-            Icons.search_off_rounded,
-            size: 42,
-            color: Colors.grey,
-          ),
+          Icon(Icons.search_off_rounded, size: 42, color: primaryGreen),
           SizedBox(height: 10),
           Text(
             'No locations found',
             style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 16,
+              color: darkGreen,
             ),
           ),
           SizedBox(height: 5),
@@ -418,16 +341,12 @@ class _HomeScreenState extends State<HomeScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFE5F2E4),
+        color: lightGreen,
         borderRadius: BorderRadius.circular(20),
       ),
       child: const Row(
         children: [
-          Icon(
-            Icons.lightbulb_rounded,
-            color: Color(0xFF21834A),
-            size: 34,
-          ),
+          Icon(Icons.lightbulb_rounded, color: primaryGreen, size: 34),
           SizedBox(width: 13),
           Expanded(
             child: Column(
@@ -438,16 +357,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
-                    color: Color(0xFF176B3A),
+                    color: darkGreen,
                   ),
                 ),
                 SizedBox(height: 3),
                 Text(
                   'Use the map to find the nearest building.',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Color(0xFF405447),
-                  ),
+                  style: TextStyle(fontSize: 13, color: Color(0xFF71334F)),
                 ),
               ],
             ),
