@@ -1,283 +1,181 @@
-
+import '../viewmodels/destination_viewmodel.dart';
+import '../models/floor_map.dart';
+import '../repositories/floor_map_repository.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../models/destination.dart';
+import '../models/navigation_node.dart';
+import '../repositories/navigation_repository.dart';
+import '../services/navigation_service.dart';
+import '../painters/route_painter.dart';
 import 'destination_reached_screen.dart';
 
-class NavigationScreen extends StatelessWidget {
+class NavigationScreen extends StatefulWidget {
   final Destination destination;
 
-  const NavigationScreen({
-    super.key,
-    required this.destination,
-  });
+  const NavigationScreen({super.key, required this.destination});
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Navigation'),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Navigation status
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.orange.shade50,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.info_outline,
-                      size: 16,
-                      color: Colors.orange.shade800,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      'Navigation Preview',
-                      style: TextStyle(
-                        color: Colors.orange.shade800,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+  State<NavigationScreen> createState() => _NavigationScreenState();
+}
 
-              const SizedBox(height: 18),
+class _NavigationScreenState extends State<NavigationScreen> {
+  final FloorMapRepository _floorMapRepository = FloorMapRepository();
+  final NavigationRepository _repository = NavigationRepository();
 
-              // Destination summary
-              const Text(
-                'Your Destination',
-                style: TextStyle(
-                  fontSize: 15,
-                  color: Colors.grey,
-                ),
-              ),
+  final NavigationService _navigationService = NavigationService();
 
-              const SizedBox(height: 6),
+  final TransformationController _mapController = TransformationController();
 
-              Text(
-                destination.name,
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+  Map<String, String> get _startingLocations {
+    final destinations = DestinationViewModel.shared.allDestinations;
 
-              const SizedBox(height: 12),
+    final nodes = _repository.getNodes(widget.destination.floor);
 
-              Row(
-                children: [
-                  Icon(
-                    Icons.apartment_outlined,
-                    size: 18,
-                    color: Colors.green.shade700,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(destination.building),
-                  ),
-                ],
-              ),
+    final validNodeIds = nodes.map((node) => node.id).toSet();
 
-              const SizedBox(height: 8),
+    return {
+      for (final destination in destinations)
+        if (destination.floor == widget.destination.floor &&
+            destination.building == widget.destination.building &&
+            destination.navigationNodeId != null &&
+            validNodeIds.contains(destination.navigationNodeId))
+          destination.navigationNodeId!: destination.name,
+    };
+  }
 
-              Row(
-                children: [
-                  Icon(
-                    Icons.layers_outlined,
-                    size: 18,
-                    color: Colors.green.shade700,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(destination.floor),
-                ],
-              ),
+  String? _startNode;
+  String? _endNode;
 
-              const SizedBox(height: 22),
+  List<NavigationNode> _route = [];
 
-              // Route map preview
-              const Text(
-                'Route Overview',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+  FloorMap? get _floorMap =>
+      _floorMapRepository.getFloorMap(widget.destination.floor);
 
-              const SizedBox(height: 12),
+  bool get _isSupported =>
+      widget.destination.building == 'Quadricentennial Building' &&
+      _floorMapRepository.supportsNavigation(widget.destination.floor) &&
+      _endNode != null;
 
-              Container(
-                height: 200,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: Colors.green.shade50,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: Colors.green.shade100,
-                  ),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.route_outlined,
-                      size: 60,
-                      color: Colors.green.shade700,
-                    ),
-                    const SizedBox(height: 12),
-                    const Text(
-                      'Campus Route Map Preview',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Actual routes will be available once '
-                      'campus map data is integrated.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey.shade700,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+  @override
+  void initState() {
+    super.initState();
 
-              const SizedBox(height: 20),
+    _endNode = widget.destination.navigationNodeId;
+  }
 
-              // Starting point
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade50,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: Colors.grey.shade200,
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.my_location,
-                      color: Colors.green.shade700,
-                    ),
-                    const SizedBox(width: 12),
-                    const Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Starting Point (Sample)',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.grey,
-                            ),
-                          ),
-                          SizedBox(height: 4),
-                          Text(
-                            'Main Entrance',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+  @override
+  void dispose() {
+    _mapController.dispose();
+    super.dispose();
+  }
 
-              const SizedBox(height: 22),
+  void _calculateRoute() {
+    if (!_isSupported || _startNode == null) return;
 
-              const Text(
-                'Sample Directions',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+    final nodes = _repository.getNodes(widget.destination.floor);
 
-              const SizedBox(height: 12),
+    final route = _navigationService.findShortestPath(
+      nodes,
+      _startNode!,
+      _endNode!,
+      mapWidth: _floorMap!.width,
+      mapHeight: _floorMap!.height,
+    );
 
-              _buildDirectionStep(
-                number: '1',
-                instruction: 'Start from the main entrance.',
-                icon: Icons.directions_walk,
-              ),
+    setState(() {
+      _route = route;
+    });
 
-              _buildDirectionStep(
-                number: '2',
-                instruction: 'Continue toward the main building.',
-                icon: Icons.straight,
-              ),
+    _mapController.value = Matrix4.identity();
 
-              _buildDirectionStep(
-                number: '3',
-                instruction: 'Follow the campus signs toward your destination.',
-                icon: Icons.signpost_outlined,
-              ),
+    if (route.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No available route found.')),
+      );
+    }
+  }
 
-              const SizedBox(height: 12),
-
-              // Prototype notice
-              Text(
-                'Note: These are sample instructions for the prototype. '
-                'They do not represent an actual verified route.',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey.shade600,
-                  height: 1.5,
-                ),
-              ),
-
-              const SizedBox(height: 24),
-
-              // Arrived button
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) =>
-                            DestinationReachedScreen(
-                          destination: destination,
-                        ),
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.check_circle_outline),
-                  label: const Text('Arrived'),
-                  style: FilledButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 16,
-                    ),
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 12),
-            ],
+  Widget _buildRouteMap() {
+    if (!_isSupported) {
+      return Container(
+        height: 200,
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: Colors.green.shade50,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: const Center(
+          child: Text(
+            'Navigation is not yet available for this location.',
+            textAlign: TextAlign.center,
           ),
         ),
+      );
+    }
+
+    return Container(
+      height: 350,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.green.shade100),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: InteractiveViewer(
+              transformationController: _mapController,
+              minScale: 1,
+              maxScale: 8,
+              boundaryMargin: const EdgeInsets.all(100),
+              child: Center(
+                child: AspectRatio(
+                  aspectRatio: _floorMap!.aspectRatio,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      SvgPicture.asset(
+                        _floorMap!.assetPath,
+                        fit: BoxFit.contain,
+                      ),
+
+                      if (_route.isNotEmpty)
+                        IgnorePointer(
+                          child: CustomPaint(
+                            painter: RoutePainter(route: _route),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          Positioned(
+            right: 8,
+            top: 8,
+            child: Material(
+              color: Colors.white,
+              elevation: 2,
+              borderRadius: BorderRadius.circular(8),
+              child: IconButton(
+                tooltip: 'Reset Map',
+                icon: const Icon(
+                  Icons.center_focus_strong,
+                  color: Colors.green,
+                ),
+                onPressed: () {
+                  _mapController.value = Matrix4.identity();
+                },
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -312,33 +210,265 @@ class NavigationScreen extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.grey.shade50,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: Colors.grey.shade200,
-                ),
+                border: Border.all(color: Colors.grey.shade200),
               ),
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
-                    icon,
-                    color: Colors.green.shade700,
-                    size: 22,
-                  ),
+                  Icon(icon, color: Colors.green.shade700),
+
                   const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      instruction,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        height: 1.4,
-                      ),
-                    ),
-                  ),
+
+                  Expanded(child: Text(instruction)),
                 ],
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  String _nodeName(String id) {
+    final destinationName = _startingLocations[id];
+
+    if (destinationName != null) {
+      return destinationName;
+    }
+
+    final nodes = _repository.getNodes(widget.destination.floor);
+
+    for (final node in nodes) {
+      if (node.id == id) {
+        return node.name ?? node.id;
+      }
+    }
+
+    return id;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final destination = widget.destination;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Navigation')),
+
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.orange.shade50,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  'Prototype Indoor Navigation',
+                  style: TextStyle(
+                    color: Colors.orange.shade800,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 18),
+
+              const Text(
+                'Your Destination',
+                style: TextStyle(fontSize: 15, color: Colors.grey),
+              ),
+
+              const SizedBox(height: 6),
+
+              Text(
+                destination.name,
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              Row(
+                children: [
+                  Icon(Icons.apartment_outlined, color: Colors.green.shade700),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(destination.building)),
+                ],
+              ),
+
+              const SizedBox(height: 8),
+
+              Row(
+                children: [
+                  Icon(Icons.layers_outlined, color: Colors.green.shade700),
+                  const SizedBox(width: 8),
+                  Text(destination.floor),
+                ],
+              ),
+
+              const SizedBox(height: 22),
+
+              if (_isSupported) ...[
+                const Text(
+                  'Select Starting Location',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+
+                const SizedBox(height: 12),
+
+                DropdownButtonFormField<String>(
+                  initialValue: _startNode,
+                  decoration: const InputDecoration(
+                    labelText: 'Starting Location',
+                    border: OutlineInputBorder(),
+                    prefixIcon: Icon(Icons.my_location),
+                  ),
+                  hint: const Text('Choose your location'),
+                  items: _startingLocations.entries
+                      .where((entry) => entry.key != _endNode)
+                      .map((entry) {
+                        return DropdownMenuItem(
+                          value: entry.key,
+                          child: Text(entry.value),
+                        );
+                      })
+                      .toList(),
+                  onChanged: (value) {
+                    setState(() {
+                      _startNode = value;
+                      _route = [];
+                    });
+                  },
+                ),
+
+                const SizedBox(height: 12),
+
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: _startNode == null ? null : _calculateRoute,
+                    icon: const Icon(Icons.route),
+                    label: const Text('Find Route'),
+                  ),
+                ),
+
+                const SizedBox(height: 22),
+              ],
+
+              const Text(
+                'Route Overview',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+
+              const SizedBox(height: 12),
+
+              _buildRouteMap(),
+
+              const SizedBox(height: 12),
+
+              if (_route.isNotEmpty) ...[
+                const Row(
+                  children: [
+                    Icon(Icons.circle, color: Colors.blue, size: 12),
+                    SizedBox(width: 6),
+                    Text('Start'),
+                    SizedBox(width: 16),
+                    Icon(Icons.circle, color: Colors.green, size: 12),
+                    SizedBox(width: 6),
+                    Text('Route'),
+                    SizedBox(width: 16),
+                    Icon(Icons.circle, color: Colors.red, size: 12),
+                    SizedBox(width: 6),
+                    Text('Destination'),
+                  ],
+                ),
+
+                const SizedBox(height: 22),
+
+                const Text(
+                  'Route Waypoints',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+
+                const SizedBox(height: 12),
+
+                ...List.generate(_route.length, (index) {
+                  final node = _route[index];
+
+                  String instruction;
+                  IconData icon;
+
+                  if (index == 0) {
+                    instruction = 'Start at ${_nodeName(node.id)}.';
+                    icon = Icons.my_location;
+                  } else if (index == _route.length - 1) {
+                    instruction = 'Proceed to ${destination.name}.';
+                    icon = Icons.flag_outlined;
+                  } else {
+                    instruction = 'Continue toward ${_nodeName(node.id)}.';
+                    icon = Icons.directions_walk;
+                  }
+
+                  return _buildDirectionStep(
+                    number: '${index + 1}',
+                    instruction: instruction,
+                    icon: icon,
+                  );
+                }),
+              ],
+
+              const SizedBox(height: 12),
+
+              Text(
+                'Prototype only. Routes are calculated from '
+                'predefined waypoints and have not yet been '
+                'verified for actual pedestrian navigation. '
+                'The starting location is manually selected.',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.grey.shade600,
+                  height: 1.5,
+                ),
+              ),
+
+              const SizedBox(height: 24),
+
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: _route.isEmpty
+                      ? null
+                      : () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => DestinationReachedScreen(
+                                destination: destination,
+                              ),
+                            ),
+                          );
+                        },
+                  icon: const Icon(Icons.check_circle_outline),
+                  label: const Text('Arrived'),
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 12),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -26,6 +26,41 @@ class DestinationRepository {
       description: 'A laboratory for computer-related classes.',
       category: 'Classrooms',
     ),
+
+    // Experimental 10th Floor destinations
+    const Destination(
+      id: '4',
+      name: 'Classroom A',
+      building: 'Quadricentennial Building',
+      floor: '10th Floor',
+      description: 'Experimental navigation destination A.',
+      category: 'Classrooms',
+      mapX: 0.1356,
+      mapY: 0.3003,
+      navigationNodeId: 'A',
+    ),
+    const Destination(
+      id: '5',
+      name: 'Classroom B',
+      building: 'Quadricentennial Building',
+      floor: '10th Floor',
+      description: 'Experimental navigation destination B.',
+      category: 'Classrooms',
+      mapX: 0.8879,
+      mapY: 0.3415,
+      navigationNodeId: 'B',
+    ),
+    const Destination(
+      id: '6',
+      name: 'Classroom C',
+      building: 'Quadricentennial Building',
+      floor: '10th Floor',
+      description: 'Experimental navigation destination C.',
+      category: 'Classrooms',
+      mapX: 0.5515,
+      mapY: 0.8712,
+      navigationNodeId: 'C',
+    ),
   ];
 
   List<Destination> getDestinations() {

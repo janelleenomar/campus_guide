@@ -232,7 +232,7 @@ class _HomeScreenState extends State<HomeScreen> {
         border: Border.all(color: const Color(0xFFF3DDE7)),
         boxShadow: [
           BoxShadow(
-            color: primaryGreen.withOpacity(0.045),
+            color: primaryGreen..withValues(alpha: 0.1),
             blurRadius: 8,
             offset: const Offset(0, 3),
           ),

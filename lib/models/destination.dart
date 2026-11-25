@@ -1,4 +1,3 @@
-
 class Destination {
   final String id;
   final String name;
@@ -7,6 +6,11 @@ class Destination {
   final String description;
   final String category;
 
+  final double? mapX;
+  final double? mapY;
+
+  final String? navigationNodeId;
+
   const Destination({
     required this.id,
     required this.name,
@@ -14,5 +18,8 @@ class Destination {
     required this.floor,
     required this.description,
     required this.category,
+    this.mapX,
+    this.mapY,
+    this.navigationNodeId,
   });
 }

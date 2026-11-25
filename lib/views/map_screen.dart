@@ -1,3 +1,4 @@
+import '../repositories/floor_map_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -14,30 +15,26 @@ class MapScreen extends StatefulWidget {
 
 class _MapScreenState extends State<MapScreen> {
   final DestinationViewModel _viewModel = DestinationViewModel.shared;
+  final FloorMapRepository _floorMapRepository = FloorMapRepository();
 
-  final TransformationController _mapController =
-      TransformationController();
+  final TransformationController _mapController = TransformationController();
 
   static const Color primaryGreen = Color(0xFF16A34A);
   static const Color darkGreen = Color(0xFF166534);
   static const Color lightGreen = Color(0xFFDCFCE7);
 
+  // Enable only when collecting map coordinates.
+  static const bool _enableCoordinatePicker = false;
+
   String _selectedFilter = 'All';
   String _selectedFloor = 'Ground Floor';
 
-  final List<String> _filters = [
-    'All',
-    'Classrooms',
-    'Offices',
-    'Facilities',
-  ];
+  String get _selectedMapAsset =>
+      _floorMapRepository.getMapAsset(_selectedFloor)!;
 
-  final List<String> _floors = [
-    'Ground Floor',
-    '7th Floor',
-    '10th Floor',
-    '16th Floor',
-  ];
+  final List<String> _filters = ['All', 'Classrooms', 'Offices', 'Facilities'];
+
+  final List<String> _floors = FloorMapRepository.allFloors;
 
   @override
   void initState() {
@@ -55,7 +52,11 @@ class _MapScreenState extends State<MapScreen> {
     final scale = _mapController.value.getMaxScaleOnAxis();
     final newScale = (scale * factor).clamp(1.0, 5.0).toDouble();
 
-    _mapController.value = Matrix4.identity()..scale(newScale);
+    _mapController.value = Matrix4.diagonal3Values(
+      newScale,
+      newScale,
+      newScale,
+    );
   }
 
   void _resetZoom() {
@@ -68,8 +69,7 @@ class _MapScreenState extends State<MapScreen> {
 
     final destinations = allDestinations.where((destination) {
       final matchesFilter =
-          _selectedFilter == 'All' ||
-          destination.category == _selectedFilter;
+          _selectedFilter == 'All' || destination.category == _selectedFilter;
 
       final matchesFloor = destination.floor == _selectedFloor;
 
@@ -81,10 +81,7 @@ class _MapScreenState extends State<MapScreen> {
       children: [
         const Text(
           'Select Floor',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
 
         const SizedBox(height: 12),
@@ -95,7 +92,8 @@ class _MapScreenState extends State<MapScreen> {
           child: Row(
             children: _floors.map((floor) {
               final isSelected = _selectedFloor == floor;
-              final isAvailable = floor == 'Ground Floor';
+
+              final isAvailable = _floorMapRepository.isMapAvailable(floor);
 
               return Padding(
                 padding: const EdgeInsets.only(right: 8),
@@ -120,9 +118,7 @@ class _MapScreenState extends State<MapScreen> {
                   selectedColor: primaryGreen,
                   backgroundColor: Colors.grey.shade100,
                   labelStyle: TextStyle(
-                    color: isSelected
-                        ? Colors.white
-                        : Colors.black87,
+                    color: isSelected ? Colors.white : Colors.black87,
                     fontWeight: FontWeight.w500,
                   ),
                   onSelected: (_) {
@@ -172,15 +168,7 @@ class _MapScreenState extends State<MapScreen> {
                     panEnabled: true,
                     scaleEnabled: true,
                     boundaryMargin: const EdgeInsets.all(80),
-                    child: SvgPicture.asset(
-                      'assets/maps/ground_floor.svg',
-                      fit: BoxFit.contain,
-                      placeholderBuilder: (context) => const Center(
-                        child: CircularProgressIndicator(
-                          color: primaryGreen,
-                        ),
-                      ),
-                    ),
+                    child: _buildInteractiveMap(destinations),
                   ),
                 ),
 
@@ -196,23 +184,11 @@ class _MapScreenState extends State<MapScreen> {
                         () => _openFullScreenMap(context),
                       ),
                       const SizedBox(height: 6),
-                      _zoomButton(
-                        Icons.add,
-                        'Zoom In',
-                        () => _zoom(1.25),
-                      ),
+                      _zoomButton(Icons.add, 'Zoom In', () => _zoom(1.25)),
                       const SizedBox(height: 6),
-                      _zoomButton(
-                        Icons.remove,
-                        'Zoom Out',
-                        () => _zoom(0.8),
-                      ),
+                      _zoomButton(Icons.remove, 'Zoom Out', () => _zoom(0.8)),
                       const SizedBox(height: 6),
-                      _zoomButton(
-                        Icons.refresh,
-                        'Reset Zoom',
-                        _resetZoom,
-                      ),
+                      _zoomButton(Icons.refresh, 'Reset Zoom', _resetZoom),
                     ],
                   ),
                 ),
@@ -225,10 +201,7 @@ class _MapScreenState extends State<MapScreen> {
 
         const Text(
           'Explore by Category',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
 
         const SizedBox(height: 12),
@@ -248,9 +221,7 @@ class _MapScreenState extends State<MapScreen> {
                   selectedColor: primaryGreen,
                   backgroundColor: Colors.grey.shade100,
                   labelStyle: TextStyle(
-                    color: isSelected
-                        ? Colors.white
-                        : Colors.black87,
+                    color: isSelected ? Colors.white : Colors.black87,
                     fontWeight: FontWeight.w500,
                   ),
                   onSelected: (_) {
@@ -273,19 +244,13 @@ class _MapScreenState extends State<MapScreen> {
             const Flexible(
               child: Text(
                 'Available Locations',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
             ),
             const SizedBox(width: 8),
             Text(
               '${destinations.length} found',
-              style: TextStyle(
-                color: Colors.grey.shade600,
-                fontSize: 13,
-              ),
+              style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
             ),
           ],
         ),
@@ -306,48 +271,116 @@ class _MapScreenState extends State<MapScreen> {
                 const SizedBox(height: 12),
                 const Text(
                   'No locations found',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   'No locations available on $_selectedFloor.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.grey.shade600,
-                  ),
+                  style: TextStyle(color: Colors.grey.shade600),
                 ),
               ],
             ),
           )
         else
           ...destinations.map(
-            (destination) => _buildLocationCard(
-              context,
-              destination,
-            ),
+            (destination) => _buildLocationCard(context, destination),
           ),
       ],
     );
   }
 
+  // Interactive Map with Destination Markers
+  Widget _buildInteractiveMap(List<Destination> destinations) {
+    final floorMap = _floorMapRepository.getFloorMap(_selectedFloor);
+
+    // Display the SVG without markers if no configuration exists.
+    if (floorMap == null) {
+      return SvgPicture.asset(_selectedMapAsset, fit: BoxFit.contain);
+    }
+
+    return Center(
+      child: AspectRatio(
+        aspectRatio: floorMap.aspectRatio,
+        child: LayoutBuilder(
+          builder: (context, mapConstraints) {
+            final width = mapConstraints.maxWidth;
+            final height = mapConstraints.maxHeight;
+
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+
+                  // Developer coordinate picker
+                  onTapUp: _enableCoordinatePicker
+                      ? (details) {
+                          final x = details.localPosition.dx / width;
+
+                          final y = details.localPosition.dy / height;
+
+                          debugPrint(
+                            'mapX: ${x.toStringAsFixed(4)}, '
+                            'mapY: ${y.toStringAsFixed(4)},',
+                          );
+
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                'X: ${x.toStringAsFixed(4)} | '
+                                'Y: ${y.toStringAsFixed(4)}',
+                              ),
+                              duration: const Duration(seconds: 2),
+                            ),
+                          );
+                        }
+                      : null,
+
+                  child: SvgPicture.asset(
+                    _selectedMapAsset,
+                    fit: BoxFit.contain,
+                  ),
+                ),
+
+                // Destination Markers
+                ...destinations
+                    .where((d) => d.mapX != null && d.mapY != null)
+                    .map((destination) {
+                      return Positioned(
+                        left: width * destination.mapX! - 18,
+                        top: height * destination.mapY! - 36,
+                        child: GestureDetector(
+                          onTap: () {
+                            _openDestination(context, destination);
+                          },
+                          child: Tooltip(
+                            message: destination.name,
+                            child: const Icon(
+                              Icons.location_on,
+                              color: Colors.red,
+                              size: 36,
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
   // Zoom Control Button
-  Widget _zoomButton(
-    IconData icon,
-    String tooltip,
-    VoidCallback onPressed,
-  ) {
+  Widget _zoomButton(IconData icon, String tooltip, VoidCallback onPressed) {
     return Material(
       color: Colors.white,
       elevation: 2,
       borderRadius: BorderRadius.circular(8),
       child: IconButton(
-        constraints: const BoxConstraints(
-          minWidth: 36,
-          minHeight: 36,
-        ),
+        constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
         padding: const EdgeInsets.all(6),
         iconSize: 20,
         icon: Icon(icon, color: primaryGreen),
@@ -362,46 +395,34 @@ class _MapScreenState extends State<MapScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => const FullScreenMap(),
+        builder: (context) => FullScreenMap(
+          floorName: _selectedFloor,
+          mapAsset: _selectedMapAsset,
+        ),
       ),
     );
   }
 
   // Location Card
-  Widget _buildLocationCard(
-    BuildContext context,
-    Destination destination,
-  ) {
+  Widget _buildLocationCard(BuildContext context, Destination destination) {
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: BorderSide(
-          color: Colors.grey.shade200,
-        ),
+        side: BorderSide(color: Colors.grey.shade200),
       ),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 6,
-        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         leading: CircleAvatar(
           backgroundColor: lightGreen,
-          child: Icon(
-            _getCategoryIcon(destination.category),
-            color: darkGreen,
-          ),
+          child: Icon(_getCategoryIcon(destination.category), color: darkGreen),
         ),
         title: Text(
           destination.name,
-          style: const TextStyle(
-            fontWeight: FontWeight.w600,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.w600),
         ),
-        subtitle: Text(
-          '${destination.building} • ${destination.floor}',
-        ),
+        subtitle: Text('${destination.building} • ${destination.floor}'),
         trailing: const Icon(Icons.chevron_right),
         onTap: () {
           _openDestination(context, destination);
@@ -425,18 +446,14 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   // Open Destination Details
-  void _openDestination(
-    BuildContext context,
-    Destination destination,
-  ) {
+  void _openDestination(BuildContext context, Destination destination) {
     _viewModel.selectDestination(destination);
 
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => DestinationDetailsScreen(
-          destination: destination,
-        ),
+        builder: (context) =>
+            DestinationDetailsScreen(destination: destination),
       ),
     );
   }
@@ -444,7 +461,14 @@ class _MapScreenState extends State<MapScreen> {
 
 // Full-Screen Map Page
 class FullScreenMap extends StatefulWidget {
-  const FullScreenMap({super.key});
+  final String floorName;
+  final String mapAsset;
+
+  const FullScreenMap({
+    super.key,
+    required this.floorName,
+    required this.mapAsset,
+  });
 
   @override
   State<FullScreenMap> createState() => _FullScreenMapState();
@@ -479,20 +503,14 @@ class _FullScreenMapState extends State<FullScreenMap> {
             Navigator.pop(context);
           },
         ),
-        title: const Text(
-          'Ground Floor Map',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 18,
-          ),
+        title: Text(
+          '${widget.floorName} Map',
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
         actions: [
           IconButton(
             tooltip: 'Reset Map',
-            icon: const Icon(
-              Icons.center_focus_strong,
-              color: primaryGreen,
-            ),
+            icon: const Icon(Icons.center_focus_strong, color: primaryGreen),
             onPressed: _resetMap,
           ),
         ],
@@ -511,12 +529,10 @@ class _FullScreenMapState extends State<FullScreenMap> {
                 width: constraints.maxWidth,
                 height: constraints.maxHeight,
                 child: SvgPicture.asset(
-                  'assets/maps/ground_floor.svg',
+                  widget.mapAsset,
                   fit: BoxFit.contain,
                   placeholderBuilder: (context) => const Center(
-                    child: CircularProgressIndicator(
-                      color: primaryGreen,
-                    ),
+                    child: CircularProgressIndicator(color: primaryGreen),
                   ),
                 ),
               ),

@@ -1,4 +1,5 @@
-
+import '../repositories/floor_map_repository.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/material.dart';
 
 import '../models/destination.dart';
@@ -8,10 +9,7 @@ import 'navigation_screen.dart';
 class DestinationDetailsScreen extends StatelessWidget {
   final Destination destination;
 
-  const DestinationDetailsScreen({
-    super.key,
-    required this.destination,
-  });
+  const DestinationDetailsScreen({super.key, required this.destination});
 
   @override
   Widget build(BuildContext context) {
@@ -27,9 +25,7 @@ class DestinationDetailsScreen extends StatelessWidget {
               final isSaved = viewModel.isSaved(destination.id);
 
               return IconButton(
-                tooltip: isSaved
-                    ? 'Remove from Saved'
-                    : 'Save Destination',
+                tooltip: isSaved ? 'Remove from Saved' : 'Save Destination',
                 icon: Icon(
                   isSaved ? Icons.bookmark : Icons.bookmark_border,
                   color: isSaved ? Colors.green : null,
@@ -61,43 +57,7 @@ class DestinationDetailsScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Map preview
-              Container(
-                width: double.infinity,
-                height: 180,
-                decoration: BoxDecoration(
-                  color: Colors.green.shade50,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: Colors.green.shade100,
-                  ),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.map_outlined,
-                      size: 60,
-                      color: Colors.green.shade700,
-                    ),
-                    const SizedBox(height: 10),
-                    const Text(
-                      'Location Map Preview',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Actual campus map will be available soon',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey.shade700,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              _buildMapPreview(),
 
               const SizedBox(height: 24),
 
@@ -136,10 +96,7 @@ class DestinationDetailsScreen extends StatelessWidget {
 
               const Text(
                 'Location Information',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
 
               const SizedBox(height: 12),
@@ -169,10 +126,7 @@ class DestinationDetailsScreen extends StatelessWidget {
 
               const Text(
                 'About This Location',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
 
               const SizedBox(height: 8),
@@ -215,6 +169,87 @@ class DestinationDetailsScreen extends StatelessWidget {
     );
   }
 
+  Widget _buildMapPreview() {
+    final repository = FloorMapRepository();
+
+    final floorMap = repository.getFloorMap(destination.floor);
+
+    final hasMap =
+        floorMap != null &&
+        destination.building == 'Quadricentennial Building' &&
+        destination.mapX != null &&
+        destination.mapY != null;
+
+    return Container(
+      width: double.infinity,
+      height: 180,
+      decoration: BoxDecoration(
+        color: Colors.green.shade50,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.green.shade100),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: hasMap
+          ? InteractiveViewer(
+              minScale: 1,
+              maxScale: 5,
+              boundaryMargin: const EdgeInsets.all(80),
+              child: Center(
+                child: AspectRatio(
+                  aspectRatio: floorMap.aspectRatio,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      return Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          SvgPicture.asset(
+                            floorMap.assetPath,
+                            fit: BoxFit.contain,
+                          ),
+
+                          // Selected destination marker
+                          Positioned(
+                            left: constraints.maxWidth * destination.mapX! - 18,
+                            top: constraints.maxHeight * destination.mapY! - 36,
+                            child: Tooltip(
+                              message: destination.name,
+                              child: const Icon(
+                                Icons.location_on,
+                                color: Colors.red,
+                                size: 36,
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ),
+            )
+          : Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.map_outlined,
+                  size: 60,
+                  color: Colors.green.shade700,
+                ),
+                const SizedBox(height: 10),
+                const Text(
+                  'Location Map Preview',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Map location is not yet available',
+                  style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                ),
+              ],
+            ),
+    );
+  }
+
   Widget _buildInfoCard({
     required IconData icon,
     required String label,
@@ -225,33 +260,21 @@ class DestinationDetailsScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.grey.shade50,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: Colors.grey.shade200,
-        ),
+        border: Border.all(color: Colors.grey.shade200),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            icon,
-            color: Colors.green.shade700,
-            size: 24,
-          ),
+          Icon(icon, color: Colors.green.shade700, size: 24),
           const SizedBox(height: 10),
           Text(
             label,
-            style: TextStyle(
-              fontSize: 12,
-              color: Colors.grey.shade600,
-            ),
+            style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
           ),
           const SizedBox(height: 4),
           Text(
             value,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            ),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
           ),
         ],
       ),

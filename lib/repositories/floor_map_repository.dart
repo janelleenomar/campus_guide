@@ -1,0 +1,41 @@
+import '../models/floor_map.dart';
+
+class FloorMapRepository {
+  static const Map<String, FloorMap> _floorMaps = {
+    '10th Floor': FloorMap(
+      floorName: '10th Floor',
+      assetPath: 'assets/maps/tenth_floor.svg',
+      width: 1570,
+      height: 1620,
+      supportsNavigation: true,
+    ),
+  };
+
+  static const Map<String, String> _mapAssets = {
+    'Ground Floor': 'assets/maps/ground_floor.svg',
+    '10th Floor': 'assets/maps/tenth_floor.svg',
+  };
+
+  static const List<String> allFloors = [
+    'Ground Floor',
+    '7th Floor',
+    '10th Floor',
+    '16th Floor',
+  ];
+
+  FloorMap? getFloorMap(String floorName) {
+    return _floorMaps[floorName];
+  }
+
+  String? getMapAsset(String floorName) {
+    return _mapAssets[floorName];
+  }
+
+  bool isMapAvailable(String floorName) {
+    return _mapAssets.containsKey(floorName);
+  }
+
+  bool supportsNavigation(String floorName) {
+    return _floorMaps[floorName]?.supportsNavigation ?? false;
+  }
+}
