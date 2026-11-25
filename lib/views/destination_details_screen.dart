@@ -1,103 +1,259 @@
+
 import 'package:flutter/material.dart';
 
 import '../models/destination.dart';
-import 'navigation_screen.dart';
 import '../viewmodels/destination_viewmodel.dart';
+import 'navigation_screen.dart';
 
 class DestinationDetailsScreen extends StatelessWidget {
   final Destination destination;
 
-  const DestinationDetailsScreen({super.key, required this.destination});
+  const DestinationDetailsScreen({
+    super.key,
+    required this.destination,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final viewModel = DestinationViewModel.shared;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Destination Details'),
+        title: const Text('Location Details'),
         actions: [
           AnimatedBuilder(
-            animation: DestinationViewModel.shared,
+            animation: viewModel,
             builder: (context, child) {
-              final viewModel = DestinationViewModel.shared;
               final isSaved = viewModel.isSaved(destination.id);
 
               return IconButton(
-                tooltip: isSaved ? 'Remove from Saved' : 'Save Destination',
+                tooltip: isSaved
+                    ? 'Remove from Saved'
+                    : 'Save Destination',
                 icon: Icon(
                   isSaved ? Icons.bookmark : Icons.bookmark_border,
                   color: isSaved ? Colors.green : null,
                 ),
                 onPressed: () {
                   viewModel.toggleSaved(destination.id);
+
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        isSaved
+                            ? 'Removed from saved locations'
+                            : 'Added to saved locations',
+                      ),
+                      duration: const Duration(seconds: 2),
+                    ),
+                  );
                 },
               );
             },
           ),
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              height: 180,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: Colors.green.shade50,
-                borderRadius: BorderRadius.circular(12),
+
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Map preview
+              Container(
+                width: double.infinity,
+                height: 180,
+                decoration: BoxDecoration(
+                  color: Colors.green.shade50,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: Colors.green.shade100,
+                  ),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.map_outlined,
+                      size: 60,
+                      color: Colors.green.shade700,
+                    ),
+                    const SizedBox(height: 10),
+                    const Text(
+                      'Location Map Preview',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Actual campus map will be available soon',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey.shade700,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              child: const Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+
+              const SizedBox(height: 24),
+
+              // Destination name
+              Text(
+                destination.name,
+                style: const TextStyle(
+                  fontSize: 25,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              const SizedBox(height: 10),
+
+              // Category
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.green.shade50,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  destination.category,
+                  style: TextStyle(
+                    color: Colors.green.shade800,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 24),
+
+              const Text(
+                'Location Information',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              // Building and floor information
+              Row(
                 children: [
-                  Icon(Icons.map_outlined, size: 64, color: Colors.green),
-                  SizedBox(height: 8),
-                  Text('Location Map Preview'),
+                  Expanded(
+                    child: _buildInfoCard(
+                      icon: Icons.apartment_outlined,
+                      label: 'Building',
+                      value: destination.building,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _buildInfoCard(
+                      icon: Icons.layers_outlined,
+                      label: 'Floor',
+                      value: destination.floor,
+                    ),
+                  ),
                 ],
               ),
-            ),
-            const SizedBox(height: 24),
-            Text(
-              destination.name,
-              style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 16),
-            ListTile(
-              leading: const Icon(Icons.apartment),
-              title: const Text('Building'),
-              subtitle: Text(destination.building),
-            ),
-            ListTile(
-              leading: const Icon(Icons.layers_outlined),
-              title: const Text('Floor'),
-              subtitle: Text(destination.floor),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Description',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            Text(destination.description),
-            const Spacer(),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) =>
-                          NavigationScreen(destination: destination),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.navigation),
-                label: const Text('Start Navigation'),
+
+              const SizedBox(height: 24),
+
+              const Text(
+                'About This Location',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
-          ],
+
+              const SizedBox(height: 8),
+
+              Text(
+                destination.description,
+                style: TextStyle(
+                  fontSize: 14,
+                  height: 1.5,
+                  color: Colors.grey.shade700,
+                ),
+              ),
+
+              const Spacer(),
+
+              // Navigation button
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) =>
+                            NavigationScreen(destination: destination),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.navigation_outlined),
+                  label: const Text('Start Navigation'),
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildInfoCard({
+    required IconData icon,
+    required String label,
+    required String value,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade50,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: Colors.grey.shade200,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            icon,
+            color: Colors.green.shade700,
+            size: 24,
+          ),
+          const SizedBox(height: 10),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              color: Colors.grey.shade600,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
       ),
     );
   }
