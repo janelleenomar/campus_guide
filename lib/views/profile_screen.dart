@@ -1,192 +1,218 @@
-
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+
+import '../viewmodels/auth_viewmodel.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
+  Future<void> _confirmLogout(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Log out?'),
+        content: const Text(
+          'You will need to sign in again to use CampusGuide.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Log Out'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !context.mounted) return;
+
+    // Close this screen (and anything else pushed on top of the main app)
+    // so the login screen is visible after signing out.
+    Navigator.of(context).popUntil((route) => route.isFirst);
+
+    await AuthViewModel.shared.signOut();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Profile'),
-      ),
+      appBar: AppBar(title: const Text('Profile')),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Profile header
-              Center(
-                child: Column(
-                  children: [
-                    CircleAvatar(
-                      radius: 48,
-                      backgroundColor: Colors.green.shade50,
-                      child: Icon(
-                        Icons.person_outline,
-                        size: 55,
-                        color: Colors.green.shade700,
-                      ),
-                    ),
+        child: StreamBuilder<User?>(
+          stream: AuthViewModel.shared.userChanges,
+          initialData: AuthViewModel.shared.currentUser,
+          builder: (context, snapshot) {
+            final user = snapshot.data;
 
-                    const SizedBox(height: 16),
+            final displayName = (user?.displayName?.trim().isNotEmpty ?? false)
+                ? user!.displayName!.trim()
+                : 'Student';
+            final email = user?.email ?? 'No email';
+            final initial = displayName.characters.first.toUpperCase();
 
-                    const Text(
-                      'Student Account',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-
-                    const SizedBox(height: 6),
-
-                    Text(
-                      'CampusGuide Demo Profile',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey.shade600,
-                      ),
-                    ),
-
-                    const SizedBox(height: 12),
-
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.green.shade50,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        'Demo Account',
-                        style: TextStyle(
-                          color: Colors.green.shade800,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 36),
-
-              // Account section
-              const Text(
-                'Account',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-
-              const SizedBox(height: 12),
-
-              _buildProfileTile(
-                icon: Icons.person_outline,
-                title: 'Account Information',
-                subtitle: 'Demo student profile',
-              ),
-
-              const SizedBox(height: 24),
-
-              // About section
-              const Text(
-                'About CampusGuide',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-
-              const SizedBox(height: 12),
-
-              _buildProfileTile(
-                icon: Icons.info_outline,
-                title: 'About the App',
-                subtitle: 'Campus location and navigation assistant',
-              ),
-
-              const SizedBox(height: 10),
-
-              _buildProfileTile(
-                icon: Icons.map_outlined,
-                title: 'Campus Exploration',
-                subtitle: 'Discover classrooms, offices, and facilities',
-              ),
-
-              const SizedBox(height: 24),
-
-              // Prototype information
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.green.shade50,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Profile header
+                  Center(
+                    child: Column(
                       children: [
-                        Icon(
-                          Icons.lightbulb_outline,
-                          color: Colors.green.shade700,
+                        CircleAvatar(
+                          radius: 48,
+                          backgroundColor: Colors.green.shade50,
+                          child: Text(
+                            initial,
+                            style: TextStyle(
+                              fontSize: 40,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.green.shade700,
+                            ),
+                          ),
                         ),
-                        const SizedBox(width: 8),
-                        const Text(
-                          'Prototype Information',
-                          style: TextStyle(
+
+                        const SizedBox(height: 16),
+
+                        Text(
+                          displayName,
+                          style: const TextStyle(
+                            fontSize: 22,
                             fontWeight: FontWeight.bold,
-                            fontSize: 15,
+                          ),
+                        ),
+
+                        const SizedBox(height: 6),
+
+                        Text(
+                          email,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.grey.shade600,
                           ),
                         ),
                       ],
                     ),
+                  ),
 
-                    const SizedBox(height: 10),
+                  const SizedBox(height: 36),
 
-                    Text(
-                      'CampusGuide is designed to help students '
-                      'discover campus locations and find their way '
-                      'around the university. Some features, including '
-                      'real-time navigation and account management, '
-                      'are still under development.',
-                      style: TextStyle(
-                        fontSize: 13,
-                        height: 1.5,
-                        color: Colors.grey.shade800,
-                      ),
+                  // Account section
+                  const Text(
+                    'Account',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
                     ),
-                  ],
-                ),
-              ),
+                  ),
 
-              const SizedBox(height: 24),
+                  const SizedBox(height: 12),
 
-              // Logout placeholder
-              _buildProfileTile(
-                icon: Icons.logout,
-                title: 'Log Out',
-                subtitle: 'Available with future login support',
-                onTap: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Login and logout are not available in this prototype.',
-                      ),
+                  _buildProfileTile(
+                    icon: Icons.person_outline,
+                    title: 'Name',
+                    subtitle: displayName,
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  _buildProfileTile(
+                    icon: Icons.email_outlined,
+                    title: 'Email',
+                    subtitle: email,
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // About section
+                  const Text(
+                    'About CampusGuide',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
                     ),
-                  );
-                },
+                  ),
+
+                  const SizedBox(height: 12),
+
+                  _buildProfileTile(
+                    icon: Icons.info_outline,
+                    title: 'About the App',
+                    subtitle: 'Campus location and navigation assistant',
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  _buildProfileTile(
+                    icon: Icons.map_outlined,
+                    title: 'Campus Exploration',
+                    subtitle: 'Discover classrooms, offices, and facilities',
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // Prototype information
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.green.shade50,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.lightbulb_outline,
+                              color: Colors.green.shade700,
+                            ),
+                            const SizedBox(width: 8),
+                            const Text(
+                              'Prototype Information',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15,
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        const SizedBox(height: 10),
+
+                        Text(
+                          'CampusGuide is designed to help students '
+                          'discover campus locations and find their way '
+                          'around the university. Indoor navigation is '
+                          'currently a prototype and map coverage is '
+                          'still being expanded.',
+                          style: TextStyle(
+                            fontSize: 13,
+                            height: 1.5,
+                            color: Colors.grey.shade800,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // Log out
+                  _buildProfileTile(
+                    icon: Icons.logout,
+                    title: 'Log Out',
+                    subtitle: 'Sign out of your account',
+                    onTap: () => _confirmLogout(context),
+                  ),
+                ],
               ),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );
@@ -203,9 +229,7 @@ class ProfileScreen extends StatelessWidget {
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: BorderSide(
-          color: Colors.grey.shade200,
-        ),
+        side: BorderSide(color: Colors.grey.shade200),
       ),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(
@@ -214,16 +238,11 @@ class ProfileScreen extends StatelessWidget {
         ),
         leading: CircleAvatar(
           backgroundColor: Colors.green.shade50,
-          child: Icon(
-            icon,
-            color: Colors.green.shade700,
-          ),
+          child: Icon(icon, color: Colors.green.shade700),
         ),
         title: Text(
           title,
-          style: const TextStyle(
-            fontWeight: FontWeight.w600,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.w600),
         ),
         subtitle: Text(subtitle),
         onTap: onTap,
