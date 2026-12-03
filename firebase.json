@@ -1,1 +1,28 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"campusguide-5edfe","appId":"1:1090215294768:android:27c617d9bce194a2907af5","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"campusguide-5edfe","configurations":{"android":"1:1090215294768:android:27c617d9bce194a2907af5","ios":"1:1090215294768:ios:a953a15d907c990f907af5","macos":"1:1090215294768:ios:a953a15d907c990f907af5","web":"1:1090215294768:web:f76c9b3d76409a9c907af5","windows":"1:1090215294768:web:8eb9272368d477ef907af5"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "campusguide-5edfe",
+          "appId": "1:1090215294768:android:27c617d9bce194a2907af5",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "campusguide-5edfe",
+          "configurations": {
+            "android": "1:1090215294768:android:27c617d9bce194a2907af5",
+            "ios": "1:1090215294768:ios:a953a15d907c990f907af5",
+            "macos": "1:1090215294768:ios:a953a15d907c990f907af5",
+            "web": "1:1090215294768:web:f76c9b3d76409a9c907af5",
+            "windows": "1:1090215294768:web:8eb9272368d477ef907af5"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  }
+}

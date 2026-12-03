@@ -1,4 +1,5 @@
 import '../repositories/floor_map_repository.dart';
+import '../theme/app_theme.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/material.dart';
 
@@ -28,10 +29,12 @@ class DestinationDetailsScreen extends StatelessWidget {
                 tooltip: isSaved ? 'Remove from Saved' : 'Save Destination',
                 icon: Icon(
                   isSaved ? Icons.bookmark : Icons.bookmark_border,
-                  color: isSaved ? Colors.green : null,
+                  color: isSaved ? AppColors.primaryGreen : null,
                 ),
-                onPressed: () {
-                  viewModel.toggleSaved(destination.id);
+                onPressed: () async {
+                  await viewModel.toggleSaved(destination.id);
+
+                  if (!context.mounted) return;
 
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
@@ -79,13 +82,13 @@ class DestinationDetailsScreen extends StatelessWidget {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.green.shade50,
+                  color: AppColors.lightGreen,
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
                   destination.category,
                   style: TextStyle(
-                    color: Colors.green.shade800,
+                    color: AppColors.darkGreen,
                     fontWeight: FontWeight.w600,
                     fontSize: 12,
                   ),
@@ -184,9 +187,9 @@ class DestinationDetailsScreen extends StatelessWidget {
       width: double.infinity,
       height: 180,
       decoration: BoxDecoration(
-        color: Colors.green.shade50,
+        color: AppColors.lightGreen,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.green.shade100),
+        border: Border.all(color: AppColors.lightGreen),
       ),
       clipBehavior: Clip.antiAlias,
       child: hasMap
@@ -233,7 +236,7 @@ class DestinationDetailsScreen extends StatelessWidget {
                 Icon(
                   Icons.map_outlined,
                   size: 60,
-                  color: Colors.green.shade700,
+                  color: AppColors.primaryGreen,
                 ),
                 const SizedBox(height: 10),
                 const Text(
@@ -265,7 +268,7 @@ class DestinationDetailsScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: Colors.green.shade700, size: 24),
+          Icon(icon, color: AppColors.primaryGreen, size: 24),
           const SizedBox(height: 10),
           Text(
             label,

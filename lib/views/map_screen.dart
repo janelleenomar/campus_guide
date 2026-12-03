@@ -1,4 +1,5 @@
 import '../repositories/floor_map_repository.dart';
+import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -19,9 +20,6 @@ class _MapScreenState extends State<MapScreen> {
 
   final TransformationController _mapController = TransformationController();
 
-  static const Color primaryGreen = Color(0xFF16A34A);
-  static const Color darkGreen = Color(0xFF166534);
-  static const Color lightGreen = Color(0xFFDCFCE7);
 
   // Enable only when collecting map coordinates.
   static const bool _enableCoordinatePicker = false;
@@ -115,7 +113,7 @@ class _MapScreenState extends State<MapScreen> {
                     ],
                   ),
                   selected: isSelected,
-                  selectedColor: primaryGreen,
+                  selectedColor: AppColors.primaryGreen,
                   backgroundColor: Colors.grey.shade100,
                   labelStyle: TextStyle(
                     color: isSelected ? Colors.white : Colors.black87,
@@ -218,7 +216,7 @@ class _MapScreenState extends State<MapScreen> {
                 child: ChoiceChip(
                   label: Text(filter),
                   selected: isSelected,
-                  selectedColor: primaryGreen,
+                  selectedColor: AppColors.primaryGreen,
                   backgroundColor: Colors.grey.shade100,
                   labelStyle: TextStyle(
                     color: isSelected ? Colors.white : Colors.black87,
@@ -383,7 +381,7 @@ class _MapScreenState extends State<MapScreen> {
         constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
         padding: const EdgeInsets.all(6),
         iconSize: 20,
-        icon: Icon(icon, color: primaryGreen),
+        icon: Icon(icon, color: AppColors.primaryGreen),
         tooltip: tooltip,
         onPressed: onPressed,
       ),
@@ -415,8 +413,8 @@ class _MapScreenState extends State<MapScreen> {
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         leading: CircleAvatar(
-          backgroundColor: lightGreen,
-          child: Icon(_getCategoryIcon(destination.category), color: darkGreen),
+          backgroundColor: AppColors.lightGreen,
+          child: Icon(_getCategoryIcon(destination.category), color: AppColors.darkGreen),
         ),
         title: Text(
           destination.name,
@@ -475,7 +473,6 @@ class FullScreenMap extends StatefulWidget {
 }
 
 class _FullScreenMapState extends State<FullScreenMap> {
-  static const Color primaryGreen = Color(0xFF16A34A);
 
   final TransformationController _transformationController =
       TransformationController();
@@ -510,7 +507,7 @@ class _FullScreenMapState extends State<FullScreenMap> {
         actions: [
           IconButton(
             tooltip: 'Reset Map',
-            icon: const Icon(Icons.center_focus_strong, color: primaryGreen),
+            icon: const Icon(Icons.center_focus_strong, color: AppColors.primaryGreen),
             onPressed: _resetMap,
           ),
         ],
@@ -532,7 +529,7 @@ class _FullScreenMapState extends State<FullScreenMap> {
                   widget.mapAsset,
                   fit: BoxFit.contain,
                   placeholderBuilder: (context) => const Center(
-                    child: CircularProgressIndicator(color: primaryGreen),
+                    child: CircularProgressIndicator(color: AppColors.primaryGreen),
                   ),
                 ),
               ),
@@ -541,7 +538,7 @@ class _FullScreenMapState extends State<FullScreenMap> {
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        backgroundColor: primaryGreen,
+        backgroundColor: AppColors.primaryGreen,
         foregroundColor: Colors.white,
         tooltip: 'Reset Map',
         onPressed: _resetMap,

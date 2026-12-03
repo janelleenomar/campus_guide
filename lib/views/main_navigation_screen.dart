@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
+import '../viewmodels/destination_viewmodel.dart';
 import 'home_screen.dart';
 import 'locations_screen.dart';
 import 'map_screen.dart';
-import 'saved_screen.dart';
-import '../viewmodels/destination_viewmodel.dart';
 import 'profile_screen.dart';
+import 'saved_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -25,33 +26,55 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   ];
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          const [
-            'CampusGuide',
-            'Campus Map',
-            'Saved Locations',
-            'Campus Locations',
-          ][_selectedIndex],
-        ),
-        leading: IconButton(
-          tooltip: 'Profile',
-          icon: const Icon(Icons.account_circle_outlined),
-          onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const ProfileScreen()),
-            );
-          },
-        ),
-      ),
-      body: IndexedStack(index: _selectedIndex, children: _screens),
+  void initState() {
+    super.initState();
+    DestinationViewModel.shared.loadDestinations();
+    DestinationViewModel.shared.loadSavedDestinations();
+  }
 
+  String get _title {
+    switch (_selectedIndex) {
+      case 1:
+        return 'Campus Map';
+      case 2:
+        return 'Saved Locations';
+      case 3:
+        return 'Campus Locations';
+      default:
+        return '';
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final showAppBar = _selectedIndex != 0;
+
+    return Scaffold(
+      appBar: showAppBar
+          ? AppBar(
+              title: Text(_title),
+              actions: [
+                IconButton(
+                  tooltip: 'Profile',
+                  icon: const Icon(Icons.account_circle_outlined),
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const ProfileScreen(),
+                      ),
+                    );
+                  },
+                ),
+              ],
+            )
+          : null,
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: _screens,
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
-
         onDestinationSelected: (index) {
           DestinationViewModel.shared.clearSearch();
 
@@ -59,7 +82,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             _selectedIndex = index;
           });
         },
-
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),

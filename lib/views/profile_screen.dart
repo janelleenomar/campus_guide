@@ -1,6 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
+
 import '../viewmodels/auth_viewmodel.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -64,13 +66,13 @@ class ProfileScreen extends StatelessWidget {
                       children: [
                         CircleAvatar(
                           radius: 48,
-                          backgroundColor: Colors.green.shade50,
+                          backgroundColor: AppColors.lightGreen,
                           child: Text(
                             initial,
                             style: TextStyle(
                               fontSize: 40,
                               fontWeight: FontWeight.bold,
-                              color: Colors.green.shade700,
+                              color: AppColors.primaryGreen,
                             ),
                           ),
                         ),
@@ -159,7 +161,7 @@ class ProfileScreen extends StatelessWidget {
                     width: double.infinity,
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Colors.green.shade50,
+                      color: AppColors.lightGreen,
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Column(
@@ -169,7 +171,7 @@ class ProfileScreen extends StatelessWidget {
                           children: [
                             Icon(
                               Icons.lightbulb_outline,
-                              color: Colors.green.shade700,
+                              color: AppColors.primaryGreen,
                             ),
                             const SizedBox(width: 8),
                             const Text(
@@ -237,8 +239,8 @@ class ProfileScreen extends StatelessWidget {
           vertical: 6,
         ),
         leading: CircleAvatar(
-          backgroundColor: Colors.green.shade50,
-          child: Icon(icon, color: Colors.green.shade700),
+          backgroundColor: AppColors.lightGreen,
+          child: Icon(icon, color: AppColors.primaryGreen),
         ),
         title: Text(
           title,

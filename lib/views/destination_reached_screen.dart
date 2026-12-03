@@ -1,6 +1,8 @@
 
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
+
 import '../models/destination.dart';
 
 class DestinationReachedScreen extends StatelessWidget {
@@ -31,13 +33,13 @@ class DestinationReachedScreen extends StatelessWidget {
                 height: 120,
                 width: 120,
                 decoration: BoxDecoration(
-                  color: Colors.green.shade50,
+                  color: AppColors.lightGreen,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   Icons.check_circle_rounded,
                   size: 85,
-                  color: Colors.green.shade600,
+                  color: AppColors.primaryGreen,
                 ),
               ),
 
@@ -71,10 +73,10 @@ class DestinationReachedScreen extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.green.shade50,
+                  color: AppColors.lightGreen,
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(
-                    color: Colors.green.shade100,
+                    color: AppColors.lightGreen,
                   ),
                 ),
                 child: Column(
@@ -82,7 +84,7 @@ class DestinationReachedScreen extends StatelessWidget {
                     Icon(
                       Icons.location_on_rounded,
                       size: 35,
-                      color: Colors.green.shade700,
+                      color: AppColors.primaryGreen,
                     ),
 
                     const SizedBox(height: 12),
@@ -102,7 +104,7 @@ class DestinationReachedScreen extends StatelessWidget {
                       destination.category,
                       style: TextStyle(
                         fontSize: 13,
-                        color: Colors.green.shade800,
+                        color: AppColors.darkGreen,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -200,7 +202,7 @@ class DestinationReachedScreen extends StatelessWidget {
         children: [
           Icon(
             icon,
-            color: Colors.green.shade700,
+            color: AppColors.primaryGreen,
             size: 24,
           ),
 

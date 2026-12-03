@@ -1,6 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
+import 'destination_viewmodel.dart';
+
 class AuthViewModel extends ChangeNotifier {
   AuthViewModel._();
 
@@ -56,6 +58,7 @@ class AuthViewModel extends ChangeNotifier {
   Future<void> signOut() async {
     _errorMessage = null;
     await _auth.signOut();
+    DestinationViewModel.shared.clearSavedForSignedOutUser();
     notifyListeners();
   }
 

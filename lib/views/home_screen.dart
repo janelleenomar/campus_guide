@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../models/destination.dart';
+import '../theme/app_theme.dart';
 import '../viewmodels/destination_viewmodel.dart';
 import 'destination_details_screen.dart';
+import 'profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -13,13 +15,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final DestinationViewModel _viewModel = DestinationViewModel.shared;
-
   final TextEditingController _searchController = TextEditingController();
-
-  static const Color primaryGreen = Color(0xFF16A34A);
-  static const Color darkGreen = Color(0xFF166534);
-  static const Color lightGreen = Color(0xFFDCFCE7);
-  static const Color paleGreen = Color(0xFFF0FDF4);
 
   @override
   void initState() {
@@ -36,13 +32,13 @@ class _HomeScreenState extends State<HomeScreen> {
   IconData _getCategoryIcon(String category) {
     switch (category) {
       case 'Classrooms':
-        return Icons.computer_rounded;
+        return Icons.school_outlined;
       case 'Offices':
-        return Icons.business_rounded;
+        return Icons.business_outlined;
       case 'Facilities':
-        return Icons.local_library_rounded;
+        return Icons.location_city_outlined;
       default:
-        return Icons.place_rounded;
+        return Icons.location_on_outlined;
     }
   }
 
@@ -63,120 +59,161 @@ class _HomeScreenState extends State<HomeScreen> {
     return AnimatedBuilder(
       animation: _viewModel,
       builder: (context, child) {
-        final destinations = _viewModel.destinations;
+        final searchResults = _viewModel.destinations;
+        final recent = _viewModel.recentDestinations;
 
-        return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // CampusGuide Branding
-              _buildBrandHeader(),
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildTopHeader(),
+                const SizedBox(height: 28),
 
-              const SizedBox(height: 28),
-
-              // Welcome Heading
-              const Text(
-                'Where would you like to go?',
-                style: TextStyle(
-                  fontSize: 23,
-                  fontWeight: FontWeight.bold,
-                  color: darkGreen,
+                const Text(
+                  'Where are you going?',
+                  style: TextStyle(
+                    fontSize: 28,
+                    height: 1.15,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textDark,
+                  ),
                 ),
-              ),
+                const SizedBox(height: 7),
+                const Text(
+                  'Find classrooms, offices, and facilities around campus.',
+                  style: TextStyle(
+                    color: AppColors.textMuted,
+                    fontSize: 14,
+                    height: 1.4,
+                  ),
+                ),
 
-              const SizedBox(height: 7),
+                const SizedBox(height: 20),
+                _buildSearchBar(),
 
-              const Text(
-                'Explore your campus and find your destination.',
-                style: TextStyle(fontSize: 14, color: Colors.black54),
-              ),
-
-              const SizedBox(height: 22),
-
-              // Search Bar
-              _buildSearchBar(),
-
-              const SizedBox(height: 30),
-
-              // Popular Locations Heading
-              Row(
-                children: [
-                  const Icon(Icons.star_rounded, color: primaryGreen, size: 27),
-                  const SizedBox(width: 9),
+                if (_viewModel.searchQuery.isNotEmpty) ...[
+                  const SizedBox(height: 22),
                   const Text(
-                    'Popular Locations',
+                    'Search Results',
                     style: TextStyle(
-                      fontSize: 21,
-                      fontWeight: FontWeight.bold,
-                      color: darkGreen,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
+                  const SizedBox(height: 10),
+                  if (searchResults.isEmpty)
+                    _buildEmptyState()
+                  else
+                    ...searchResults.take(8).map(_buildLocationCard),
+                ] else ...[
+                  if (recent.isNotEmpty) ...[
+                    const SizedBox(height: 28),
+                    _buildSectionTitle(
+                      'Recent Locations',
+                      Icons.history_rounded,
+                    ),
+                    const SizedBox(height: 12),
+                    ...recent.map(_buildLocationCard),
+                  ],
+
+                  const SizedBox(height: 28),
+                  _buildSectionTitle(
+                    'Popular Locations',
+                    Icons.star_outline_rounded,
+                  ),
+                  const SizedBox(height: 12),
+                  ..._viewModel.allDestinations
+                      .take(6)
+                      .map(_buildLocationCard),
+
+                  const SizedBox(height: 18),
+                  _buildTipCard(),
                 ],
-              ),
-
-              const SizedBox(height: 15),
-
-              // Location Cards
-              if (destinations.isEmpty)
-                _buildEmptyState()
-              else
-                ...destinations.map(
-                  (destination) => _buildLocationCard(destination),
-                ),
-
-              const SizedBox(height: 14),
-
-              // Helpful Tip
-              _buildTipCard(),
-            ],
+              ],
+            ),
           ),
         );
       },
     );
   }
 
-  Widget _buildBrandHeader() {
+  Widget _buildTopHeader() {
     return Row(
       children: [
         Container(
-          height: 49,
-          width: 49,
+          height: 48,
+          width: 48,
           decoration: BoxDecoration(
-            color: lightGreen,
+            color: AppColors.lightGreen,
             borderRadius: BorderRadius.circular(15),
           ),
           child: const Icon(
             Icons.location_on_rounded,
-            color: primaryGreen,
-            size: 30,
+            color: AppColors.primaryGreen,
+            size: 28,
           ),
         ),
-
         const SizedBox(width: 12),
+        const Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'CampusGuide',
+                style: TextStyle(
+                  fontSize: 23,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.darkGreen,
+                  letterSpacing: -0.5,
+                ),
+              ),
+              SizedBox(height: 2),
+              Text(
+                'Your campus, easier to explore.',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textMuted,
+                ),
+              ),
+            ],
+          ),
+        ),
+        IconButton(
+          tooltip: 'Profile',
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.paleGreen,
+          ),
+          icon: const Icon(
+            Icons.person_outline_rounded,
+            color: AppColors.darkGreen,
+          ),
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const ProfileScreen(),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
 
-        const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'CampusGuide',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w800,
-                color: darkGreen,
-                letterSpacing: -0.8,
-              ),
-            ),
-            SizedBox(height: 2),
-            Text(
-              'Explore your campus with ease',
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.black54,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
+  Widget _buildSectionTitle(String title, IconData icon) {
+    return Row(
+      children: [
+        Icon(icon, color: AppColors.primaryGreen, size: 22),
+        const SizedBox(width: 8),
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 19,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textDark,
+          ),
         ),
       ],
     );
@@ -185,18 +222,14 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildSearchBar() {
     return TextField(
       controller: _searchController,
-      onChanged: (value) {
-        _viewModel.searchDestinations(value);
-      },
+      onChanged: _viewModel.searchDestinations,
+      textInputAction: TextInputAction.search,
       decoration: InputDecoration(
-        hintText: 'Search for a location...',
-        prefixIcon: const Icon(
-          Icons.search_rounded,
-          color: primaryGreen,
-          size: 27,
-        ),
+        hintText: 'Search a campus location...',
+        prefixIcon: const Icon(Icons.search_rounded),
         suffixIcon: _viewModel.searchQuery.isNotEmpty
             ? IconButton(
+                tooltip: 'Clear search',
                 icon: const Icon(Icons.close_rounded),
                 onPressed: () {
                   _searchController.clear();
@@ -204,103 +237,62 @@ class _HomeScreenState extends State<HomeScreen> {
                 },
               )
             : null,
-        filled: true,
-        fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(vertical: 17),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(30),
-          borderSide: const BorderSide(color: Color(0xFFF3D5E3)),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(30),
-          borderSide: const BorderSide(color: Color(0xFFF3D5E3)),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(30),
-          borderSide: const BorderSide(color: primaryGreen, width: 1.5),
-        ),
       ),
     );
   }
 
   Widget _buildLocationCard(Destination destination) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(19),
-        border: Border.all(color: const Color(0xFFF3DDE7)),
-        boxShadow: [
-          BoxShadow(
-            color: primaryGreen..withValues(alpha: 0.1),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(19),
-        onTap: () => _openDestination(destination),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
-          child: Row(
-            children: [
-              Container(
-                height: 58,
-                width: 58,
-                decoration: const BoxDecoration(
-                  color: lightGreen,
-                  shape: BoxShape.circle,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Card(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => _openDestination(destination),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                Container(
+                  height: 44,
+                  width: 44,
+                  decoration: BoxDecoration(
+                    color: AppColors.lightGreen,
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: Icon(
+                    _getCategoryIcon(destination.category),
+                    color: AppColors.primaryGreen,
+                  ),
                 ),
-                child: Icon(
-                  _getCategoryIcon(destination.category),
-                  color: primaryGreen,
-                  size: 29,
-                ),
-              ),
-
-              const SizedBox(width: 14),
-
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      destination.name,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: darkGreen,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        destination.name,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 15,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      '${destination.building} • ${destination.floor}',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: Colors.black54,
+                      const SizedBox(height: 3),
+                      Text(
+                        '${destination.building} • ${destination.floor}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textMuted,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-
-              const SizedBox(width: 8),
-
-              Container(
-                height: 38,
-                width: 38,
-                decoration: const BoxDecoration(
-                  color: lightGreen,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
+                const Icon(
                   Icons.chevron_right_rounded,
-                  color: primaryGreen,
-                  size: 25,
+                  color: AppColors.textMuted,
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -308,64 +300,54 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildEmptyState() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(28),
-      decoration: BoxDecoration(
-        color: paleGreen,
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: const Column(
-        children: [
-          Icon(Icons.search_off_rounded, size: 42, color: primaryGreen),
-          SizedBox(height: 10),
-          Text(
-            'No locations found',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-              color: darkGreen,
+    return Card(
+      color: AppColors.paleGreen,
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Row(
+          children: const [
+            Icon(
+              Icons.search_off_rounded,
+              color: AppColors.primaryGreen,
             ),
-          ),
-          SizedBox(height: 5),
-          Text(
-            'Try searching for another location.',
-            style: TextStyle(color: Colors.black54),
-          ),
-        ],
+            SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'No locations matched your search.',
+                style: TextStyle(color: AppColors.textDark),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildTipCard() {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: lightGreen,
-        borderRadius: BorderRadius.circular(20),
+        color: AppColors.paleGreen,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.lightGreen),
       ),
       child: const Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.lightbulb_rounded, color: primaryGreen, size: 34),
-          SizedBox(width: 13),
+          Icon(
+            Icons.lightbulb_outline_rounded,
+            color: AppColors.primaryGreen,
+          ),
+          SizedBox(width: 12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Tip',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                    color: darkGreen,
-                  ),
-                ),
-                SizedBox(height: 3),
-                Text(
-                  'Use the map to find the nearest building.',
-                  style: TextStyle(fontSize: 13, color: Color(0xFF71334F)),
-                ),
-              ],
+            child: Text(
+              'Tip: Save places you often visit so you can find them quickly later.',
+              style: TextStyle(
+                fontSize: 13,
+                height: 1.45,
+                color: AppColors.textDark,
+              ),
             ),
           ),
         ],

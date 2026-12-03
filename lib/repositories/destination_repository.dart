@@ -2,38 +2,13 @@ import '../models/destination.dart';
 
 class DestinationRepository {
   final List<Destination> _destinations = [
-    const Destination(
-      id: '1',
-      name: 'Library',
-      building: 'Main Building',
-      floor: '2nd Floor',
-      description: 'A place for studying and reading.',
-      category: 'Facilities',
-    ),
-    const Destination(
-      id: '2',
-      name: 'Registrar Office',
-      building: 'Main Building',
-      floor: 'Ground Floor',
-      description: 'Handles student records and enrollment.',
-      category: 'Offices',
-    ),
-    const Destination(
-      id: '3',
-      name: 'Computer Laboratory',
-      building: 'Computer Studies Building',
-      floor: '3rd Floor',
-      description: 'A laboratory for computer-related classes.',
-      category: 'Classrooms',
-    ),
-
-    // Experimental 10th Floor destinations
+    // 10th Floor destinations
     const Destination(
       id: '4',
       name: 'Classroom A',
       building: 'Quadricentennial Building',
       floor: '10th Floor',
-      description: 'Experimental navigation destination A.',
+      description: 'Classroom A on the 10th floor.',
       category: 'Classrooms',
       mapX: 0.1356,
       mapY: 0.3003,
@@ -44,7 +19,7 @@ class DestinationRepository {
       name: 'Classroom B',
       building: 'Quadricentennial Building',
       floor: '10th Floor',
-      description: 'Experimental navigation destination B.',
+      description: 'Classroom B on the 10th floor.',
       category: 'Classrooms',
       mapX: 0.8879,
       mapY: 0.3415,
@@ -55,7 +30,7 @@ class DestinationRepository {
       name: 'Classroom C',
       building: 'Quadricentennial Building',
       floor: '10th Floor',
-      description: 'Experimental navigation destination C.',
+      description: 'Classroom C on the 10th floor.',
       category: 'Classrooms',
       mapX: 0.5515,
       mapY: 0.8712,
@@ -164,6 +139,7 @@ class DestinationRepository {
     ),
 
     // 16th Floor destinations (navigation enabled)
+    // Room numbers are kept as currently provided; verify them against the final floor plan.
     const Destination(
       id: '16',
       name: 'Comfort Room',
