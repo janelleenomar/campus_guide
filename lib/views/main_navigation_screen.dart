@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_theme.dart';
 import '../viewmodels/destination_viewmodel.dart';
 import 'home_screen.dart';
 import 'locations_screen.dart';

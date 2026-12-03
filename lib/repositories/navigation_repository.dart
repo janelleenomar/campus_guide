@@ -145,6 +145,7 @@ class NavigationRepository {
       y: 0.1579,
       neighbors: ['GF_G1'],
     ),
+
     NavigationNode(
       id: 'GF_G1',
       name: 'Back entrance hallway',
@@ -185,7 +186,7 @@ class NavigationRepository {
       name: 'South Hall (north)',
       x: 0.4778,
       y: 0.2753,
-      neighbors: ['GF_G12', 'GF_G6'],
+      neighbors: ['GF_G12', 'GF_G6', 'GF_EV_IG'],
     ),
     NavigationNode(
       id: 'GF_G8',
@@ -206,8 +207,19 @@ class NavigationRepository {
       name: 'Iron Gym entrance area',
       x: 0.7111,
       y: 0.1652,
-      neighbors: ['GF_G11', 'GF_G2', 'GF_G8', 'GF_IG'],
+      neighbors: ['GF_G11', 'GF_G2', 'GF_G8', 'GF_IG', 'GF_EV_IG'],
     ),
+
+    // Built elevator beside Iron Gym.
+    // This is the elevator used for the 7th, 10th, and 16th floors.
+    NavigationNode(
+      id: 'GF_EV_IG',
+      name: 'Elevator beside Iron Gym',
+      x: 0.5990,
+      y: 0.3230,
+      neighbors: ['GF_G7', 'GF_G9'],
+    ),
+
     NavigationNode(
       id: 'GF_G11',
       name: 'North Hall (east)',
@@ -323,6 +335,7 @@ class NavigationRepository {
       y: 0.8949,
       neighbors: ['SF_H10'],
     ),
+
     NavigationNode(
       id: 'SF_EL',
       name: 'Elevator Lobby',
@@ -330,13 +343,11 @@ class NavigationRepository {
       y: 0.4474,
       neighbors: ['SF_EV2', 'SF_H4'],
     ),
-    NavigationNode(
-      id: 'SF_EV1',
-      name: 'Elevator (North)',
-      x: 0.5800,
-      y: 0.0462,
-      neighbors: ['SF_NL'],
-    ),
+
+    // SF_EV1 (North) intentionally excluded.
+    // The North elevator has not been built and must not be used
+    // for navigation.
+
     NavigationNode(
       id: 'SF_EV2',
       name: 'Elevator (East)',
@@ -344,6 +355,7 @@ class NavigationRepository {
       y: 0.4236,
       neighbors: ['SF_EL'],
     ),
+
     NavigationNode(
       id: 'SF_ST1',
       name: 'Emergency Exit (Northeast)',
@@ -363,7 +375,7 @@ class NavigationRepository {
       name: 'North Lobby',
       x: 0.6000,
       y: 0.1268,
-      neighbors: ['SF_CR', 'SF_EV1', 'SF_H1', 'SF_NE'],
+      neighbors: ['SF_CR', 'SF_H1', 'SF_NE'],
     ),
     NavigationNode(
       id: 'SF_H1',
