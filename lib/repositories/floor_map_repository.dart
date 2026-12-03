@@ -16,11 +16,19 @@ class FloorMapRepository {
       height: 1620,
       supportsNavigation: true,
     ),
+    '16th Floor': FloorMap(
+      floorName: '16th Floor',
+      assetPath: 'assets/maps/sixteenth_floor.svg',
+      width: 674,
+      height: 1808,
+      supportsNavigation: true,
+    ),
   };
 
   static const Map<String, String> _mapAssets = {
     'Ground Floor': 'assets/maps/ground_floor.svg',
     '10th Floor': 'assets/maps/tenth_floor.svg',
+    '16th Floor': 'assets/maps/sixteenth_floor.svg',
   };
 
   static const List<String> allFloors = [
