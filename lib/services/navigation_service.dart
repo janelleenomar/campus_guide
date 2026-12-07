@@ -1,3 +1,4 @@
+
 import 'dart:math';
 import '../models/navigation_node.dart';
 
@@ -13,6 +14,71 @@ class NavigationService {
     final dy = (a.y - b.y) * mapHeight;
 
     return sqrt(dx * dx + dy * dy);
+  }
+
+  // Calculate the total distance of a navigation path.
+  double calculatePathDistance(
+    List<NavigationNode> path, {
+    required double mapWidth,
+    required double mapHeight,
+  }) {
+    if (path.isEmpty) {
+      return double.infinity;
+    }
+
+    double totalDistance = 0;
+
+    for (int i = 0; i < path.length - 1; i++) {
+      totalDistance += _distance(
+        path[i],
+        path[i + 1],
+        mapWidth,
+        mapHeight,
+      );
+    }
+
+    return totalDistance;
+  }
+
+  // Find the shortest route between multiple possible entrances.
+  List<NavigationNode> findShortestPathBetweenEntrances(
+    List<NavigationNode> nodes,
+    List<String> startIds,
+    List<String> endIds, {
+    required double mapWidth,
+    required double mapHeight,
+  }) {
+    List<NavigationNode> bestPath = [];
+    double bestDistance = double.infinity;
+
+    for (final startId in startIds) {
+      for (final endId in endIds) {
+        final path = findShortestPath(
+          nodes,
+          startId,
+          endId,
+          mapWidth: mapWidth,
+          mapHeight: mapHeight,
+        );
+
+        if (path.isEmpty) {
+          continue;
+        }
+
+        final distance = calculatePathDistance(
+          path,
+          mapWidth: mapWidth,
+          mapHeight: mapHeight,
+        );
+
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          bestPath = path;
+        }
+      }
+    }
+
+    return bestPath;
   }
 
   // Dijkstra's shortest-path algorithm.

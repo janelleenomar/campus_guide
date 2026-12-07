@@ -12,6 +12,8 @@ class SavedScreen extends StatelessWidget {
     switch (category) {
       case 'Classrooms':
         return Icons.school_outlined;
+      case 'Laboratories':
+        return Icons.computer_outlined;
       case 'Offices':
         return Icons.business_outlined;
       case 'Facilities':
@@ -48,36 +50,33 @@ class SavedScreen extends StatelessWidget {
             child: viewModel.isLoadingSaved
                 ? const Center(child: CircularProgressIndicator())
                 : savedDestinations.isEmpty
-                    ? _buildEmptyState()
-                    : ListView(
-                        padding: const EdgeInsets.only(bottom: 24),
-                        children: [
-                          const Text(
-                            'Saved Locations',
-                            style: TextStyle(
-                              fontSize: 28,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.textDark,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          const Text(
-                            'Your favorite campus places, all in one place.',
-                            style: TextStyle(
-                              color: AppColors.textMuted,
-                              fontSize: 14,
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-                          ...savedDestinations.map(
-                            (destination) => _buildSavedCard(
-                              context,
-                              destination,
-                              viewModel,
-                            ),
-                          ),
-                        ],
+                ? _buildEmptyState()
+                : ListView(
+                    padding: const EdgeInsets.only(bottom: 24),
+                    children: [
+                      const Text(
+                        'Saved Locations',
+                        style: TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textDark,
+                        ),
                       ),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Your favorite campus places, all in one place.',
+                        style: TextStyle(
+                          color: AppColors.textMuted,
+                          fontSize: 14,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      ...savedDestinations.map(
+                        (destination) =>
+                            _buildSavedCard(context, destination, viewModel),
+                      ),
+                    ],
+                  ),
           ),
         );
       },
@@ -174,19 +173,13 @@ class SavedScreen extends StatelessWidget {
             const SizedBox(height: 18),
             const Text(
               'No saved locations yet',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-              ),
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 7),
             const Text(
               'Open a location and tap the bookmark icon to save it.',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: AppColors.textMuted,
-                height: 1.45,
-              ),
+              style: TextStyle(color: AppColors.textMuted, height: 1.45),
             ),
           ],
         ),

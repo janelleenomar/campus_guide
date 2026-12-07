@@ -33,6 +33,8 @@ class _HomeScreenState extends State<HomeScreen> {
     switch (category) {
       case 'Classrooms':
         return Icons.school_outlined;
+      case 'Laboratories':
+        return Icons.computer_outlined;
       case 'Offices':
         return Icons.business_outlined;
       case 'Facilities':
@@ -97,10 +99,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 22),
                   const Text(
                     'Search Results',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 10),
                   if (searchResults.isEmpty)
@@ -124,9 +123,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     Icons.star_outline_rounded,
                   ),
                   const SizedBox(height: 12),
-                  ..._viewModel.allDestinations
-                      .take(6)
-                      .map(_buildLocationCard),
+                  ..._viewModel.allDestinations.take(6).map(_buildLocationCard),
 
                   const SizedBox(height: 18),
                   _buildTipCard(),
@@ -172,19 +169,14 @@ class _HomeScreenState extends State<HomeScreen> {
               SizedBox(height: 2),
               Text(
                 'Your campus, easier to explore.',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: AppColors.textMuted,
-                ),
+                style: TextStyle(fontSize: 12, color: AppColors.textMuted),
               ),
             ],
           ),
         ),
         IconButton(
           tooltip: 'Profile',
-          style: IconButton.styleFrom(
-            backgroundColor: AppColors.paleGreen,
-          ),
+          style: IconButton.styleFrom(backgroundColor: AppColors.paleGreen),
           icon: const Icon(
             Icons.person_outline_rounded,
             color: AppColors.darkGreen,
@@ -192,9 +184,7 @@ class _HomeScreenState extends State<HomeScreen> {
           onPressed: () {
             Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (context) => const ProfileScreen(),
-              ),
+              MaterialPageRoute(builder: (context) => const ProfileScreen()),
             );
           },
         ),
@@ -306,10 +296,7 @@ class _HomeScreenState extends State<HomeScreen> {
         padding: const EdgeInsets.all(20),
         child: Row(
           children: const [
-            Icon(
-              Icons.search_off_rounded,
-              color: AppColors.primaryGreen,
-            ),
+            Icon(Icons.search_off_rounded, color: AppColors.primaryGreen),
             SizedBox(width: 12),
             Expanded(
               child: Text(
@@ -335,10 +322,7 @@ class _HomeScreenState extends State<HomeScreen> {
       child: const Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            Icons.lightbulb_outline_rounded,
-            color: AppColors.primaryGreen,
-          ),
+          Icon(Icons.lightbulb_outline_rounded, color: AppColors.primaryGreen),
           SizedBox(width: 12),
           Expanded(
             child: Text(
