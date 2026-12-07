@@ -38,6 +38,7 @@ class _NavigationScreenState extends State<NavigationScreen> {
   final NavigationService _navigationService = NavigationService();
   final TransformationController _mapController = TransformationController();
 
+  late Destination _destination;
   String? _startOptionId;
   List<NavigationNode> _route = [];
   List<NavigationNode> _firstLegRoute = [];
@@ -53,7 +54,7 @@ class _NavigationScreenState extends State<NavigationScreen> {
 
   String get _visibleFloor => _viewingStartingFloor
       ? _selectedStart!.destination.floor
-      : widget.destination.floor;
+      : _destination.floor;
 
   void _selectRouteFloor(bool startingFloor) {
     setState(() => _showStartingFloor = startingFloor);
@@ -62,7 +63,7 @@ class _NavigationScreenState extends State<NavigationScreen> {
 
   Widget _buildFloorSelector() {
     final startFloor = _selectedStart!.destination.floor;
-    final destinationFloor = widget.destination.floor;
+    final destinationFloor = _destination.floor;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -95,12 +96,12 @@ class _NavigationScreenState extends State<NavigationScreen> {
   }
 
   FloorMap? get _destinationFloorMap =>
-      _floorMapRepository.getFloorMap(widget.destination.floor);
+      _floorMapRepository.getFloorMap(_destination.floor);
 
   bool get _isDestinationSupported =>
-      widget.destination.building == 'Quadricentennial Building' &&
-      _floorMapRepository.supportsNavigation(widget.destination.floor) &&
-      widget.destination.entranceNodeIds.isNotEmpty;
+      _destination.building == 'Quadricentennial Building' &&
+      _floorMapRepository.supportsNavigation(_destination.floor) &&
+      _destination.entranceNodeIds.isNotEmpty;
 
   List<_StartOption> get _startOptions {
     final destinations = DestinationViewModel.shared.allDestinations;
@@ -111,7 +112,7 @@ class _NavigationScreenState extends State<NavigationScreen> {
               destination.building == 'Quadricentennial Building' &&
               destination.entranceNodeIds.isNotEmpty &&
               _floorMapRepository.supportsNavigation(destination.floor) &&
-              destination.id != widget.destination.id,
+              destination.id != _destination.id,
         )
         .map(_StartOption.new)
         .toList();
@@ -129,6 +130,7 @@ class _NavigationScreenState extends State<NavigationScreen> {
   @override
   void initState() {
     super.initState();
+    _destination = widget.destination;
     DestinationViewModel.shared.loadDestinations();
   }
 
@@ -142,9 +144,45 @@ class _NavigationScreenState extends State<NavigationScreen> {
     _mapController.value = Matrix4.identity();
   }
 
+  List<String> _departureNodeIds(Destination destination) {
+    // The library has a designated exit separate from its entrance.
+    if (destination.id == '7F_LIBRARY') {
+      return const ['7F_LIBRARY_Exit'];
+    }
+    return destination.entranceNodeIds;
+  }
+
+  void _swapLocations() {
+    final start = _selectedStart?.destination;
+    if (start == null) return;
+
+    final previousDestination = _destination;
+    setState(() {
+      _destination = start;
+      _startOptionId = previousDestination.id;
+      _route = [];
+      _firstLegRoute = [];
+      _showStartingFloor = false;
+      _transitionLabel = null;
+    });
+    _resetMap();
+    _calculateRoute();
+  }
+
+  // Map-coordinate distance, not calibrated physical walking distance.
+  double _walkingMapDistance(List<NavigationNode> route, FloorMap map) {
+    var distance = 0.0;
+    for (var i = 1; i < route.length; i++) {
+      final dx = (route[i].x - route[i - 1].x) * map.width;
+      final dy = (route[i].y - route[i - 1].y) * map.height;
+      distance += math.sqrt(dx * dx + dy * dy);
+    }
+    return distance;
+  }
+
   void _calculateRoute() {
     final start = _selectedStart?.destination;
-    final destination = widget.destination;
+    final destination = _destination;
 
     if (start == null ||
         destination.entranceNodeIds.isEmpty ||
@@ -164,7 +202,7 @@ class _NavigationScreenState extends State<NavigationScreen> {
     if (start.floor == destination.floor) {
       final route = _navigationService.findShortestPathBetweenEntrances(
         startNodes,
-        start.entranceNodeIds,
+        _departureNodeIds(start),
         destination.entranceNodeIds,
         mapWidth: destinationMap.width,
         mapHeight: destinationMap.height,
@@ -186,60 +224,81 @@ class _NavigationScreenState extends State<NavigationScreen> {
       return;
     }
 
-    // Cross-floor route through a known elevator connection.
-    final transition = _transitionRepository.find(
+    // Compare every configured elevator serving both floors.
+    final transitions = _transitionRepository.findAll(
       start.floor,
       destination.floor,
     );
 
-    if (transition == null) {
+    if (transitions.isEmpty) {
       setState(() {
         _firstLegRoute = [];
         _showStartingFloor = false;
         _transitionLabel = null;
         _route = [];
       });
-
+      _resetMap();
       _showMessage(
-        'A verified elevator connection between ${start.floor} '
+        'An elevator connection between ${start.floor} '
         'and ${destination.floor} has not been added yet.',
       );
       return;
     }
 
-    final firstLeg = _navigationService.findShortestPathBetweenEntrances(
-      startNodes,
-      start.entranceNodeIds,
-      [transition.fromNodeId],
-      mapWidth: startMap.width,
-      mapHeight: startMap.height,
-    );
+    var bestDistance = double.infinity;
+    List<NavigationNode> bestFirstLeg = [];
+    List<NavigationNode> bestSecondLeg = [];
+    String? bestLabel;
 
-    final secondLeg = _navigationService.findShortestPathBetweenEntrances(
-      destinationNodes,
-      [transition.toNodeId],
-      destination.entranceNodeIds,
-      mapWidth: destinationMap.width,
-      mapHeight: destinationMap.height,
-    );
+    for (final transition in transitions) {
+      final firstLeg = _navigationService.findShortestPathBetweenEntrances(
+        startNodes,
+        _departureNodeIds(start),
+        [transition.fromNodeId],
+        mapWidth: startMap.width,
+        mapHeight: startMap.height,
+      );
 
-    if (firstLeg.isEmpty || secondLeg.isEmpty) {
+      final secondLeg = _navigationService.findShortestPathBetweenEntrances(
+        destinationNodes,
+        [transition.toNodeId],
+        destination.entranceNodeIds,
+        mapWidth: destinationMap.width,
+        mapHeight: destinationMap.height,
+      );
+
+      // Discard candidates that cannot complete either walking leg.
+      if (firstLeg.isEmpty || secondLeg.isEmpty) continue;
+
+      final distance = _walkingMapDistance(firstLeg, startMap) +
+          _walkingMapDistance(secondLeg, destinationMap);
+
+      // Keep the first configured option in an exact tie.
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        bestFirstLeg = firstLeg;
+        bestSecondLeg = secondLeg;
+        bestLabel = transition.label;
+      }
+    }
+
+    if (bestLabel == null) {
       setState(() {
         _firstLegRoute = [];
         _showStartingFloor = false;
         _transitionLabel = null;
         _route = [];
       });
-
+      _resetMap();
       _showMessage('The selected cross-floor route is not available.');
       return;
     }
 
     setState(() {
-      _firstLegRoute = firstLeg;
+      _firstLegRoute = bestFirstLeg;
       _showStartingFloor = true;
-      _transitionLabel = transition.label;
-      _route = secondLeg;
+      _transitionLabel = bestLabel;
+      _route = bestSecondLeg;
     });
 
     _resetMap();
@@ -426,7 +485,7 @@ class _NavigationScreenState extends State<NavigationScreen> {
 
   List<Widget> _buildInstructions() {
     final start = _selectedStart?.destination;
-    final destination = widget.destination;
+    final destination = _destination;
     if (start == null || _route.isEmpty) return [];
 
     final steps = <Widget>[];
@@ -515,7 +574,7 @@ class _NavigationScreenState extends State<NavigationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final destination = widget.destination;
+    final destination = _destination;
     final options = _startOptions;
 
     return Scaffold(
@@ -582,12 +641,27 @@ class _NavigationScreenState extends State<NavigationScreen> {
               ),
               const SizedBox(height: 22),
               if (_isDestinationSupported) ...[
-                const Text(
-                  'Starting Location',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Starting Location',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: _selectedStart == null ? null : _swapLocations,
+                      icon: const Icon(Icons.swap_vert),
+                      label: const Text('Swap'),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 10),
                 DropdownButtonFormField<String>(
+                  key: ValueKey(_destination.id),
                   isExpanded: true,
                   initialValue: _startOptionId,
                   decoration: const InputDecoration(

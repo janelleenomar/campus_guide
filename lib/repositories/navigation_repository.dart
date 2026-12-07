@@ -1,6 +1,245 @@
-import '../models/navigation_node.dart';
+﻿import '../models/navigation_node.dart';
 
 class NavigationRepository {
+  static const List<NavigationNode> seventhFloorNodes = [
+    NavigationNode(
+      id: '7F_H01',
+      name: 'Central elevator lobby',
+      x: 0.4567,
+      y: 0.4126,
+      neighbors: [
+        '7F_H02',
+        '7F_EV_LEFT_Door',
+        '7F_EV_RIGHT_Door',
+        '7F_H12',
+        '7F_H13',
+      ],
+    ),
+    NavigationNode(
+      id: '7F_H02',
+      name: 'Central hallway',
+      x: 0.4567,
+      y: 0.3237,
+      neighbors: ['7F_H01', '7F_H09'],
+    ),
+    NavigationNode(
+      id: '7F_H03',
+      name: 'Upper central hallway',
+      x: 0.4494,
+      y: 0.1990,
+      neighbors: ['7F_H09', '7F_H08', '7F_H07', '7F_H11'],
+    ),
+    NavigationNode(
+      id: '7F_H04',
+      name: 'SDPC hallway',
+      x: 0.6730,
+      y: 0.2169,
+      neighbors: ['7F_H11', '7F_SDPC_Door', '7F_H05', '7F_MCR_Door'],
+    ),
+    NavigationNode(
+      id: '7F_H05',
+      name: 'Restroom hallway',
+      x: 0.8009,
+      y: 0.2169,
+      neighbors: [
+        '7F_H04',
+        '7F_MCR_Door',
+        '7F_WCR_Door',
+        '7F_H06',
+        '7F_AVR_DoorB',
+      ],
+    ),
+    NavigationNode(
+      id: '7F_H06',
+      name: 'Staircase 3 hallway',
+      x: 0.8892,
+      y: 0.2116,
+      neighbors: ['7F_H05', '7F_ST3_Door', '7F_AVR_DoorB'],
+    ),
+    NavigationNode(
+      id: '7F_H07',
+      name: 'Staircase 2 hallway',
+      x: 0.5829,
+      y: 0.1865,
+      neighbors: ['7F_H03', '7F_ST2_Door', '7F_H11'],
+    ),
+    NavigationNode(
+      id: '7F_H08',
+      name: 'Canteen upper approach',
+      x: 0.4537,
+      y: 0.1757,
+      neighbors: ['7F_H03', '7F_CANTEEN_DoorB', '7F_H11'],
+    ),
+    NavigationNode(
+      id: '7F_H09',
+      name: 'Canteen lower approach',
+      x: 0.4574,
+      y: 0.2787,
+      neighbors: ['7F_H02', '7F_H03', '7F_CANTEEN_DoorA', '7F_H10'],
+    ),
+    NavigationNode(
+      id: '7F_H10',
+      name: 'AVR approach',
+      x: 0.5155,
+      y: 0.2878,
+      neighbors: ['7F_H09', '7F_AVR_DoorA'],
+    ),
+    NavigationNode(
+      id: '7F_H11',
+      name: 'SDPC junction',
+      x: 0.6133,
+      y: 0.2177,
+      neighbors: ['7F_H07', '7F_H04', '7F_H03', '7F_H08'],
+    ),
+    NavigationNode(
+      id: '7F_H12',
+      name: 'Library exit approach',
+      x: 0.4048,
+      y: 0.4428,
+      neighbors: ['7F_H01', '7F_LIBRARY_Exit'],
+    ),
+    NavigationNode(
+      id: '7F_H13',
+      name: 'Library entrance approach',
+      x: 0.5090,
+      y: 0.4492,
+      neighbors: ['7F_H01', '7F_LIBRARY_Entrance'],
+    ),
+    NavigationNode(
+      id: '7F_H14',
+      name: 'Canteen upper-right aisle',
+      x: 0.4085,
+      y: 0.1402,
+      neighbors: ['7F_CANTEEN_DoorB', '7F_H15'],
+    ),
+    NavigationNode(
+      id: '7F_H15',
+      name: 'Canteen upper-left aisle',
+      x: 0.1586,
+      y: 0.1388,
+      neighbors: ['7F_H14', '7F_H16'],
+    ),
+    NavigationNode(
+      id: '7F_H16',
+      name: 'Staircase 1 approach',
+      x: 0.1551,
+      y: 0.2037,
+      neighbors: ['7F_H15', '7F_ST1_Door', '7F_H18'],
+    ),
+    NavigationNode(
+      id: '7F_H17',
+      name: 'Canteen lower-right aisle',
+      x: 0.4078,
+      y: 0.3484,
+      neighbors: ['7F_CANTEEN_DoorA', '7F_H18'],
+    ),
+    NavigationNode(
+      id: '7F_H18',
+      name: 'Canteen lower-left aisle',
+      x: 0.1748,
+      y: 0.3564,
+      neighbors: ['7F_H17', '7F_H16'],
+    ),
+    NavigationNode(
+      id: '7F_CANTEEN_DoorA',
+      name: 'Canteen lower entrance',
+      x: 0.4314,
+      y: 0.2863,
+      neighbors: ['7F_H09', '7F_H17'],
+    ),
+    NavigationNode(
+      id: '7F_CANTEEN_DoorB',
+      name: 'Canteen upper entrance',
+      x: 0.4314,
+      y: 0.1723,
+      neighbors: ['7F_H08', '7F_H14'],
+    ),
+    NavigationNode(
+      id: '7F_AVR_DoorA',
+      name: 'AVR left entrance',
+      x: 0.5522,
+      y: 0.2934,
+      neighbors: ['7F_H10'],
+    ),
+    NavigationNode(
+      id: '7F_AVR_DoorB',
+      name: 'AVR right entrance',
+      x: 0.8442,
+      y: 0.2365,
+      neighbors: ['7F_H06', '7F_H05'],
+    ),
+    NavigationNode(
+      id: '7F_SDPC_Door',
+      name: 'SDPC entrance',
+      x: 0.6856,
+      y: 0.1990,
+      neighbors: ['7F_H04'],
+    ),
+    NavigationNode(
+      id: '7F_LIBRARY_Entrance',
+      name: 'Library entrance',
+      x: 0.5071,
+      y: 0.4679,
+      neighbors: ['7F_H13'],
+    ),
+    NavigationNode(
+      id: '7F_LIBRARY_Exit',
+      name: 'Library exit',
+      x: 0.3918,
+      y: 0.4625,
+      neighbors: ['7F_H12'],
+    ),
+    NavigationNode(
+      id: '7F_MCR_Door',
+      name: "Men's CR entrance",
+      x: 0.7739,
+      y: 0.2044,
+      neighbors: ['7F_H05', '7F_H04'],
+    ),
+    NavigationNode(
+      id: '7F_WCR_Door',
+      name: 'Women’s CR entrance',
+      x: 0.8135,
+      y: 0.2044,
+      neighbors: ['7F_H05'],
+    ),
+    NavigationNode(
+      id: '7F_EV_LEFT_Door',
+      name: 'Elevator 2 entrance',
+      x: 0.3539,
+      y: 0.4056,
+      neighbors: ['7F_H01'],
+    ),
+    NavigationNode(
+      id: '7F_EV_RIGHT_Door',
+      name: 'Elevator 3 entrance',
+      x: 0.5576,
+      y: 0.4180,
+      neighbors: ['7F_H01'],
+    ),
+    NavigationNode(
+      id: '7F_ST1_Door',
+      name: 'Staircase 1 entrance',
+      x: 0.0926,
+      y: 0.1919,
+      neighbors: ['7F_H16'],
+    ),
+    NavigationNode(
+      id: '7F_ST2_Door',
+      name: 'Staircase 2 entrance',
+      x: 0.5829,
+      y: 0.1546,
+      neighbors: ['7F_H07'],
+    ),
+    NavigationNode(
+      id: '7F_ST3_Door',
+      name: 'Staircase 3 entrance',
+      x: 0.8892,
+      y: 0.1990,
+      neighbors: ['7F_H06'],
+    ),
+  ];
+
   static const List<NavigationNode> tenthFloorNodes = [
     NavigationNode(
       id: 'H01',
@@ -529,7 +768,7 @@ class NavigationRepository {
     // This is the elevator used for the 7th, 10th, and 16th floors.
     NavigationNode(
       id: 'GF_EV_IG',
-      name: 'Elevator beside Iron Gym',
+      name: 'Elevator 3 entrance',
       x: 0.5990,
       y: 0.3230,
       neighbors: ['GF_G7', 'GF_G9'],
@@ -662,10 +901,9 @@ class NavigationRepository {
     // SF_EV1 (North) intentionally excluded.
     // The North elevator has not been built and must not be used
     // for navigation.
-
     NavigationNode(
       id: 'SF_EV2',
-      name: 'Elevator (East)',
+      name: 'Elevator 3 entrance',
       x: 0.8920,
       y: 0.4236,
       neighbors: ['SF_EL'],
@@ -787,6 +1025,7 @@ class NavigationRepository {
 
   static const Map<String, List<NavigationNode>> _floorNodes = {
     'Ground Floor': groundFloorNodes,
+    '7th Floor': seventhFloorNodes,
     '10th Floor': tenthFloorNodes,
     '16th Floor': sixteenthFloorNodes,
   };
