@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import '../models/navigation_node.dart';
@@ -6,11 +7,13 @@ class RoutePainter extends CustomPainter {
   final List<NavigationNode> route;
   final List<NavigationNode> debugNodes;
   final bool showDebugNodes;
+  final bool showDebugLabels;
 
   RoutePainter({
     required this.route,
     this.debugNodes = const [],
     this.showDebugNodes = false,
+    this.showDebugLabels = false,
   });
 
   @override
@@ -19,7 +22,7 @@ class RoutePainter extends CustomPainter {
       _paintDebugNodes(canvas, size);
     }
 
-    if (route.length < 2) return;
+    if (route.isEmpty) return;
 
     final routePaint = Paint()
       ..color = const Color(0xFF16A34A)
@@ -70,9 +73,9 @@ class RoutePainter extends CustomPainter {
       ..color = Colors.orange
       ..style = PaintingStyle.fill;
 
-    final labelStyle = const TextStyle(
+    const labelStyle = TextStyle(
       color: Colors.black,
-      fontSize: 9,
+      fontSize: 8,
       fontWeight: FontWeight.w700,
     );
 
@@ -82,7 +85,9 @@ class RoutePainter extends CustomPainter {
         node.y * size.height,
       );
 
-      canvas.drawCircle(offset, 4, nodePaint);
+      canvas.drawCircle(offset, 3, nodePaint);
+
+      if (!showDebugLabels) continue;
 
       final textPainter = TextPainter(
         text: TextSpan(
@@ -96,6 +101,8 @@ class RoutePainter extends CustomPainter {
         canvas,
         offset + const Offset(5, -5),
       );
+
+      textPainter.dispose();
     }
   }
 
@@ -103,6 +110,7 @@ class RoutePainter extends CustomPainter {
   bool shouldRepaint(covariant RoutePainter oldDelegate) {
     return oldDelegate.route != route ||
         oldDelegate.debugNodes != debugNodes ||
-        oldDelegate.showDebugNodes != showDebugNodes;
+        oldDelegate.showDebugNodes != showDebugNodes ||
+        oldDelegate.showDebugLabels != showDebugLabels;
   }
 }

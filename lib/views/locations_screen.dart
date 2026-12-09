@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../models/destination.dart';
@@ -13,17 +12,16 @@ class LocationsScreen extends StatefulWidget {
 }
 
 class _LocationsScreenState extends State<LocationsScreen> {
-  final DestinationViewModel _viewModel =
-      DestinationViewModel.shared;
+  final DestinationViewModel _viewModel = DestinationViewModel.shared;
 
-  final TextEditingController _searchController =
-      TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
 
   String _selectedCategory = 'All';
 
   final List<String> _categories = [
     'All',
     'Classrooms',
+    'Laboratories',
     'Offices',
     'Facilities',
   ];
@@ -37,8 +35,7 @@ class _LocationsScreenState extends State<LocationsScreen> {
   }
 
   void _syncSearchField() {
-    if (_viewModel.searchQuery.isEmpty &&
-        _searchController.text.isNotEmpty) {
+    if (_viewModel.searchQuery.isEmpty && _searchController.text.isNotEmpty) {
       _searchController.clear();
 
       if (mounted) {
@@ -101,13 +98,11 @@ class _LocationsScreenState extends State<LocationsScreen> {
           final destinations = _selectedCategory == 'All'
               ? searchedDestinations
               : searchedDestinations.where((destination) {
-                  return destination.category ==
-                      _selectedCategory;
+                  return destination.category == _selectedCategory;
                 }).toList();
 
           final hasFilters =
-              _viewModel.searchQuery.isNotEmpty ||
-              _selectedCategory != 'All';
+              _viewModel.searchQuery.isNotEmpty || _selectedCategory != 'All';
 
           return Padding(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
@@ -163,15 +158,11 @@ class _LocationsScreenState extends State<LocationsScreen> {
                     fillColor: Colors.white,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(15),
-                      borderSide: const BorderSide(
-                        color: Color(0xFFE4EAE5),
-                      ),
+                      borderSide: const BorderSide(color: Color(0xFFE4EAE5)),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(15),
-                      borderSide: const BorderSide(
-                        color: Color(0xFFE4EAE5),
-                      ),
+                      borderSide: const BorderSide(color: Color(0xFFE4EAE5)),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(15),
@@ -180,9 +171,7 @@ class _LocationsScreenState extends State<LocationsScreen> {
                         width: 1.5,
                       ),
                     ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      vertical: 16,
-                    ),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 16),
                   ),
                 ),
 
@@ -198,8 +187,7 @@ class _LocationsScreenState extends State<LocationsScreen> {
                         const SizedBox(width: 8),
                     itemBuilder: (context, index) {
                       final category = _categories[index];
-                      final isSelected =
-                          _selectedCategory == category;
+                      final isSelected = _selectedCategory == category;
 
                       return ChoiceChip(
                         label: Text(category),
@@ -239,9 +227,7 @@ class _LocationsScreenState extends State<LocationsScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      hasFilters
-                          ? 'Search Results'
-                          : 'Browse Locations',
+                      hasFilters ? 'Search Results' : 'Browse Locations',
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -272,9 +258,7 @@ class _LocationsScreenState extends State<LocationsScreen> {
                           separatorBuilder: (context, index) =>
                               const SizedBox(height: 11),
                           itemBuilder: (context, index) {
-                            return _buildLocationCard(
-                              destinations[index],
-                            );
+                            return _buildLocationCard(destinations[index]);
                           },
                         ),
                 ),
@@ -293,9 +277,7 @@ class _LocationsScreenState extends State<LocationsScreen> {
       color: Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(17),
-        side: const BorderSide(
-          color: Color(0xFFE9EEEA),
-        ),
+        side: const BorderSide(color: Color(0xFFE9EEEA)),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(17),
@@ -409,9 +391,7 @@ class _LocationsScreenState extends State<LocationsScreen> {
             const SizedBox(height: 16),
 
             Text(
-              hasFilters
-                  ? 'No locations found'
-                  : 'No campus locations',
+              hasFilters ? 'No locations found' : 'No campus locations',
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 17,

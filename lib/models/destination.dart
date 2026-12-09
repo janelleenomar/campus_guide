@@ -1,3 +1,4 @@
+
 class Destination {
   final String id;
   final String name;
@@ -10,6 +11,7 @@ class Destination {
   final double? mapY;
 
   final String? navigationNodeId;
+  final List<String> navigationNodeIds;
 
   const Destination({
     required this.id,
@@ -21,5 +23,20 @@ class Destination {
     this.mapX,
     this.mapY,
     this.navigationNodeId,
+    this.navigationNodeIds = const [],
   });
+
+  List<String> get entranceNodeIds {
+    if (navigationNodeIds.isNotEmpty) {
+      return navigationNodeIds;
+    }
+
+    final nodeId = navigationNodeId;
+
+    if (nodeId != null) {
+      return [nodeId];
+    }
+
+    return const [];
+  }
 }

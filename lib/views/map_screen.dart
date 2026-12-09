@@ -20,7 +20,6 @@ class _MapScreenState extends State<MapScreen> {
 
   final TransformationController _mapController = TransformationController();
 
-
   // Enable only when collecting map coordinates.
   static const bool _enableCoordinatePicker = false;
 
@@ -30,7 +29,13 @@ class _MapScreenState extends State<MapScreen> {
   String get _selectedMapAsset =>
       _floorMapRepository.getMapAsset(_selectedFloor)!;
 
-  final List<String> _filters = ['All', 'Classrooms', 'Offices', 'Facilities'];
+  final List<String> _filters = [
+    'All',
+    'Classrooms',
+    'Laboratories',
+    'Offices',
+    'Facilities',
+  ];
 
   final List<String> _floors = FloorMapRepository.allFloors;
 
@@ -342,8 +347,14 @@ class _MapScreenState extends State<MapScreen> {
                 ),
 
                 // Destination Markers
+                // Destination Markers
                 ...destinations
-                    .where((d) => d.mapX != null && d.mapY != null)
+                    .where(
+                      (d) =>
+                          !_enableCoordinatePicker &&
+                          d.mapX != null &&
+                          d.mapY != null,
+                    )
                     .map((destination) {
                       return Positioned(
                         left: width * destination.mapX! - 18,
@@ -414,7 +425,10 @@ class _MapScreenState extends State<MapScreen> {
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         leading: CircleAvatar(
           backgroundColor: AppColors.lightGreen,
-          child: Icon(_getCategoryIcon(destination.category), color: AppColors.darkGreen),
+          child: Icon(
+            _getCategoryIcon(destination.category),
+            color: AppColors.darkGreen,
+          ),
         ),
         title: Text(
           destination.name,
@@ -434,6 +448,8 @@ class _MapScreenState extends State<MapScreen> {
     switch (category) {
       case 'Classrooms':
         return Icons.school_outlined;
+      case 'Laboratories':
+        return Icons.computer_outlined;
       case 'Offices':
         return Icons.business_outlined;
       case 'Facilities':
@@ -473,7 +489,6 @@ class FullScreenMap extends StatefulWidget {
 }
 
 class _FullScreenMapState extends State<FullScreenMap> {
-
   final TransformationController _transformationController =
       TransformationController();
 
@@ -507,7 +522,10 @@ class _FullScreenMapState extends State<FullScreenMap> {
         actions: [
           IconButton(
             tooltip: 'Reset Map',
-            icon: const Icon(Icons.center_focus_strong, color: AppColors.primaryGreen),
+            icon: const Icon(
+              Icons.center_focus_strong,
+              color: AppColors.primaryGreen,
+            ),
             onPressed: _resetMap,
           ),
         ],
@@ -529,7 +547,9 @@ class _FullScreenMapState extends State<FullScreenMap> {
                   widget.mapAsset,
                   fit: BoxFit.contain,
                   placeholderBuilder: (context) => const Center(
-                    child: CircularProgressIndicator(color: AppColors.primaryGreen),
+                    child: CircularProgressIndicator(
+                      color: AppColors.primaryGreen,
+                    ),
                   ),
                 ),
               ),

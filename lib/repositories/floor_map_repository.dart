@@ -1,4 +1,4 @@
-import '../models/floor_map.dart';
+﻿import '../models/floor_map.dart';
 
 class FloorMapRepository {
   static const Map<String, FloorMap> _floorMaps = {
@@ -7,6 +7,13 @@ class FloorMapRepository {
       assetPath: 'assets/maps/ground_floor.svg',
       width: 1225,
       height: 1483,
+      supportsNavigation: true,
+    ),
+    '7th Floor': FloorMap(
+      floorName: '7th Floor',
+      assetPath: 'assets/maps/seventh_floor.svg',
+      width: 800,
+      height: 810,
       supportsNavigation: true,
     ),
     '10th Floor': FloorMap(
@@ -27,6 +34,7 @@ class FloorMapRepository {
 
   static const Map<String, String> _mapAssets = {
     'Ground Floor': 'assets/maps/ground_floor.svg',
+    '7th Floor': 'assets/maps/seventh_floor.svg',
     '10th Floor': 'assets/maps/tenth_floor.svg',
     '16th Floor': 'assets/maps/sixteenth_floor.svg',
   };
