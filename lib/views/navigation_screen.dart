@@ -46,6 +46,7 @@ class _NavigationScreenState extends State<NavigationScreen> {
   bool _showDebugNodes = false;
   bool _showDebugLabels = false;
   bool _showStartingFloor = false;
+  bool _suppressMessages = false;
 
   bool get _hasCrossFloorRoute =>
       _firstLegRoute.isNotEmpty && _route.isNotEmpty;
@@ -103,10 +104,21 @@ class _NavigationScreenState extends State<NavigationScreen> {
       _floorMapRepository.supportsNavigation(_destination.floor) &&
       _destination.entranceNodeIds.isNotEmpty;
 
+  static bool _isMainEntrance(Destination destination) =>
+      destination.name == 'Main Entrance' &&
+      destination.floor == 'Ground Floor';
+
+  // Main Entrance first, then grouped by floor, then alphabetical.
   List<_StartOption> get _startOptions {
     final destinations = DestinationViewModel.shared.allDestinations;
+    final floorOrder = FloorMapRepository.allFloors;
 
-    return destinations
+    int floorRank(Destination destination) {
+      final index = floorOrder.indexOf(destination.floor);
+      return index < 0 ? floorOrder.length : index;
+    }
+
+    final options = destinations
         .where(
           (destination) =>
               destination.building == 'Quadricentennial Building' &&
@@ -116,6 +128,21 @@ class _NavigationScreenState extends State<NavigationScreen> {
         )
         .map(_StartOption.new)
         .toList();
+
+    options.sort((a, b) {
+      final aMain = _isMainEntrance(a.destination) ? 0 : 1;
+      final bMain = _isMainEntrance(b.destination) ? 0 : 1;
+      if (aMain != bMain) return aMain.compareTo(bMain);
+
+      final byFloor = floorRank(
+        a.destination,
+      ).compareTo(floorRank(b.destination));
+      if (byFloor != 0) return byFloor;
+
+      return a.destination.name.compareTo(b.destination.name);
+    });
+
+    return options;
   }
 
   _StartOption? get _selectedStart {
@@ -132,6 +159,16 @@ class _NavigationScreenState extends State<NavigationScreen> {
     super.initState();
     _destination = widget.destination;
     DestinationViewModel.shared.loadDestinations();
+
+    // The Ground Floor Main Entrance is the default starting point. The
+    // options are sorted with it first, so it is also the fallback pick.
+    final options = _startOptions;
+    _startOptionId = options.isNotEmpty ? options.first.destination.id : null;
+
+    // Show the route from the default start straight away.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _calculateRoute(silent: true);
+    });
   }
 
   @override
@@ -180,7 +217,8 @@ class _NavigationScreenState extends State<NavigationScreen> {
     return distance;
   }
 
-  void _calculateRoute() {
+  void _calculateRoute({bool silent = false}) {
+    _suppressMessages = silent;
     final start = _selectedStart?.destination;
     final destination = _destination;
 
@@ -270,7 +308,8 @@ class _NavigationScreenState extends State<NavigationScreen> {
       // Discard candidates that cannot complete either walking leg.
       if (firstLeg.isEmpty || secondLeg.isEmpty) continue;
 
-      final distance = _walkingMapDistance(firstLeg, startMap) +
+      final distance =
+          _walkingMapDistance(firstLeg, startMap) +
           _walkingMapDistance(secondLeg, destinationMap);
 
       // Keep the first configured option in an exact tie.
@@ -305,6 +344,7 @@ class _NavigationScreenState extends State<NavigationScreen> {
   }
 
   void _showMessage(String message) {
+    if (_suppressMessages) return;
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(message)));
@@ -660,33 +700,18 @@ class _NavigationScreenState extends State<NavigationScreen> {
                   ],
                 ),
                 const SizedBox(height: 10),
-                DropdownButtonFormField<String>(
-                  key: ValueKey(_destination.id),
-                  isExpanded: true,
-                  initialValue: _startOptionId,
-                  decoration: const InputDecoration(
-                    labelText: 'Choose where you are',
-                    prefixIcon: Icon(Icons.my_location_rounded),
-                  ),
-                  hint: const Text('Select a campus location'),
-                  items: options.map((option) {
-                    final item = option.destination;
-                    return DropdownMenuItem<String>(
-                      value: item.id,
-                      child: Text(
-                        '${item.name} • ${item.floor}',
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    );
-                  }).toList(),
-                  onChanged: (value) {
+                _StartLocationField(
+                  options: options.map((option) => option.destination).toList(),
+                  selected: _selectedStart?.destination,
+                  onSelected: (destination) {
                     setState(() {
-                      _startOptionId = value;
+                      _startOptionId = destination.id;
                       _route = [];
                       _firstLegRoute = [];
                       _showStartingFloor = false;
                       _transitionLabel = null;
                     });
+                    _calculateRoute();
                   },
                 ),
                 const SizedBox(height: 12),
@@ -800,10 +825,10 @@ class _NavigationScreenState extends State<NavigationScreen> {
               ],
               const SizedBox(height: 12),
               const Text(
-                'Routes use predefined map waypoints. The starting '
-                'location is selected manually, and cross-floor '
-                'connections are only enabled where an elevator '
-                'connection has been added to the map data.',
+                'Routes use predefined map waypoints. Search for your '
+                'starting location, or keep the Main Entrance. Routes '
+                'between floors use Elevator 2 (Ground, 7th and 10th) '
+                'and Elevator 3 (all floors).',
                 style: TextStyle(
                   fontSize: 12,
                   color: AppColors.textMuted,
@@ -858,4 +883,195 @@ class _LegendItem extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Search field for the starting location. Typing filters the list, and the
+/// suggestions open in a short scrollable panel instead of a full-screen menu.
+class _StartLocationField extends StatefulWidget {
+  const _StartLocationField({
+    required this.options,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final List<Destination> options;
+  final Destination? selected;
+  final ValueChanged<Destination> onSelected;
+
+  @override
+  State<_StartLocationField> createState() => _StartLocationFieldState();
+}
+
+class _StartLocationFieldState extends State<_StartLocationField> {
+  static const double _maxMenuHeight = 240;
+
+  late final TextEditingController _controller;
+  late final FocusNode _focusNode;
+
+  static String _label(Destination destination) =>
+      '${destination.name} · ${destination.floor}';
+
+  String get _selectedLabel {
+    final selected = widget.selected;
+    return selected == null ? '' : _label(selected);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: _selectedLabel);
+    _focusNode = FocusNode()..addListener(_onFocusChanged);
+  }
+
+  @override
+  void didUpdateWidget(covariant _StartLocationField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    // Keep the text in step when the start changes from outside (Swap).
+    if (oldWidget.selected?.id != widget.selected?.id && !_focusNode.hasFocus) {
+      _controller.text = _selectedLabel;
+    }
+  }
+
+  @override
+  void dispose() {
+    _focusNode.removeListener(_onFocusChanged);
+    _focusNode.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onFocusChanged() {
+    if (_focusNode.hasFocus) {
+      // Select the current text so typing replaces it.
+      _controller.selection = TextSelection(
+        baseOffset: 0,
+        extentOffset: _controller.text.length,
+      );
+    } else if (widget.selected != null) {
+      // Drop half-typed text and show the chosen location again.
+      _controller.text = _selectedLabel;
+    }
+  }
+
+  static String _normalize(String text) =>
+      text.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), ' ').trim();
+
+  Iterable<Destination> _filter(TextEditingValue value) {
+    final query = _normalize(value.text);
+
+    // Show everything while the field still holds the current selection.
+    if (query.isEmpty || query == _normalize(_selectedLabel)) {
+      return widget.options;
+    }
+
+    final words = query.split(' ');
+
+    return widget.options.where((destination) {
+      final text = _normalize(
+        '${destination.name} ${destination.floor} ${destination.category}',
+      );
+      return words.every(text.contains);
+    });
+  }
+
+  void _select(Destination destination) {
+    _controller.text = _label(destination);
+    _focusNode.unfocus();
+    widget.onSelected(destination);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return RawAutocomplete<Destination>(
+          textEditingController: _controller,
+          focusNode: _focusNode,
+          optionsBuilder: _filter,
+          displayStringForOption: _label,
+          onSelected: _select,
+          fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
+            return TextField(
+              controller: controller,
+              focusNode: focusNode,
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                labelText: 'Starting location',
+                hintText: 'Search a room, entrance or elevator',
+                prefixIcon: const Icon(Icons.my_location_rounded),
+                suffixIcon: IconButton(
+                  tooltip: 'Clear',
+                  icon: const Icon(Icons.close_rounded),
+                  onPressed: () {
+                    controller.clear();
+                    focusNode.requestFocus();
+                  },
+                ),
+              ),
+              onSubmitted: (_) {
+                final matches = _filter(controller.value);
+                if (matches.isNotEmpty) _select(matches.first);
+              },
+            );
+          },
+          optionsViewBuilder: (context, onSelected, options) {
+            final list = options.toList();
+
+            return Align(
+              alignment: Alignment.topLeft,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Material(
+                  elevation: 6,
+                  color: Colors.white,
+                  clipBehavior: Clip.antiAlias,
+                  borderRadius: BorderRadius.circular(16),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: _maxMenuHeight,
+                      maxWidth: constraints.maxWidth,
+                    ),
+                    child: ListView.builder(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      shrinkWrap: true,
+                      itemCount: list.length,
+                      itemBuilder: (context, index) {
+                        final option = list[index];
+                        final isSelected = option.id == widget.selected?.id;
+
+                        return ListTile(
+                          dense: true,
+                          selected: isSelected,
+                          leading: Icon(
+                            _isMainEntrance(option)
+                                ? Icons.door_front_door_outlined
+                                : Icons.place_outlined,
+                            color: AppColors.primaryGreen,
+                          ),
+                          title: Text(
+                            option.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          subtitle: Text(
+                            '${option.floor} · ${option.category}',
+                          ),
+                          onTap: () => onSelected(option),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  static bool _isMainEntrance(Destination destination) =>
+      destination.name == 'Main Entrance' &&
+      destination.floor == 'Ground Floor';
 }

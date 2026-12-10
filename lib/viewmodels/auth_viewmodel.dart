@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
@@ -9,9 +12,13 @@ class AuthViewModel extends ChangeNotifier {
   static final AuthViewModel shared = AuthViewModel._();
 
   FirebaseAuth get _auth => FirebaseAuth.instance;
+  FirebaseFirestore get _firestore => FirebaseFirestore.instance;
 
   bool _isLoading = false;
   String? _errorMessage;
+
+  StreamSubscription<User?>? _userSubscription;
+  String? _syncedUid;
 
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
@@ -21,15 +28,69 @@ class AuthViewModel extends ChangeNotifier {
   // Fires on sign in, sign out, and profile updates (like display name).
   Stream<User?> get userChanges => _auth.userChanges();
 
-  Future<bool> signIn({
-    required String email,
-    required String password,
-  }) {
+  /// Keeps Firestore in step with whoever is signed in. Call once at startup.
+  ///
+  /// Every account, whether it just signed in, signed up, or was restored
+  /// from a previous session, gets its own `users/{uid}` profile document and
+  /// its own live `savedDestinations` list.
+  void startSync() {
+    _userSubscription ??= _auth.userChanges().listen(_onUserChanged);
+  }
+
+  Future<void> _onUserChanged(User? user) async {
+    if (user == null) {
+      _syncedUid = null;
+      DestinationViewModel.shared.clearSavedForSignedOutUser();
+      return;
+    }
+
+    final isNewSession = _syncedUid != user.uid;
+    _syncedUid = user.uid;
+
+    try {
+      await _syncUserProfile(user, isNewSession: isNewSession);
+    } catch (error) {
+      // Authentication stays valid if Firestore is offline or rules reject it.
+      debugPrint('Profile sync failed: $error');
+    }
+
+    if (isNewSession) {
+      await DestinationViewModel.shared.loadSavedDestinations();
+    }
+  }
+
+  Future<void> _syncUserProfile(User user, {required bool isNewSession}) async {
+    final profile = _firestore.collection('users').doc(user.uid);
+
+    final data = <String, dynamic>{
+      'uid': user.uid,
+      'email': user.email ?? '',
+      'displayName': user.displayName ?? '',
+      'name': user.displayName ?? '',
+      'emailVerified': user.emailVerified,
+      'updatedAt': FieldValue.serverTimestamp(),
+      'lastSyncedAt': FieldValue.serverTimestamp(),
+    };
+
+    if (isNewSession) {
+      data['lastLoginAt'] = FieldValue.serverTimestamp();
+    }
+
+    final existingProfile = await profile.get();
+    if (!existingProfile.exists) {
+      data['createdAt'] = FieldValue.serverTimestamp();
+    }
+
+    await profile.set(data, SetOptions(merge: true));
+  }
+
+  Future<bool> signIn({required String email, required String password}) {
     return _run(() async {
       await _auth.signInWithEmailAndPassword(
         email: email.trim(),
         password: password,
       );
+      // The profile and saved locations sync from the auth listener.
     });
   }
 
@@ -46,6 +107,16 @@ class AuthViewModel extends ChangeNotifier {
 
       await credential.user?.updateDisplayName(name.trim());
       await credential.user?.reload();
+
+      // The auth listener writes the profile again once the name is set.
+      final user = _auth.currentUser;
+      if (user != null) {
+        try {
+          await _syncUserProfile(user, isNewSession: false);
+        } catch (error) {
+          debugPrint('Profile sync failed: $error');
+        }
+      }
     });
   }
 

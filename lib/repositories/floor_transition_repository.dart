@@ -1,128 +1,56 @@
-﻿
 import '../models/floor_transition.dart';
 
 class FloorTransitionRepository {
-  static const List<FloorTransition> transitions = [
-    // Ground Floor <-> 7th Floor
-    FloorTransition(
-      fromFloor: 'Ground Floor',
-      fromNodeId: 'GF_EV_IG',
-      toFloor: '7th Floor',
-      toNodeId: '7F_EV_RIGHT_Door',
-      label: 'Take Elevator 3 to the 7th Floor',
-    ),
-    FloorTransition(
-      fromFloor: '7th Floor',
-      fromNodeId: '7F_EV_RIGHT_Door',
-      toFloor: 'Ground Floor',
-      toNodeId: 'GF_EV_IG',
-      label: 'Take Elevator 3 to the Ground Floor',
-    ),
+  // Every public elevator lists the node where it is entered on each floor it
+  // serves. Elevator 2 serves up to the 12th floor and Elevator 3 serves up to
+  // the 17th floor, so between them they cover Ground, 7th, 10th and 16th.
+  //
+  // Connections are generated for every pair of floors an elevator serves, in
+  // both directions. To enable cross-floor routes on a new floor, add its
+  // elevator entrance node here; nothing else needs to change.
+  static const Map<String, Map<String, String>> _elevators = {
+    'Elevator 2': {
+      'Ground Floor': 'GF_EV_SS',
+      '7th Floor': '7F_EV_LEFT_Door',
+      '10th Floor': 'TF_EV2_Door',
+    },
+    'Elevator 3': {
+      'Ground Floor': 'GF_EV_IG',
+      '7th Floor': '7F_EV_RIGHT_Door',
+      '10th Floor': 'TF_EV3_Door',
+      '16th Floor': 'SF_EV2',
+    },
+  };
 
-    // Ground Floor <-> 10th Floor
-    FloorTransition(
-      fromFloor: 'Ground Floor',
-      fromNodeId: 'GF_EV_IG',
-      toFloor: '10th Floor',
-      toNodeId: 'TF_EV3_Door',
-      label: 'Take Elevator 3 to the 10th Floor',
-    ),
-    FloorTransition(
-      fromFloor: '10th Floor',
-      fromNodeId: 'TF_EV3_Door',
-      toFloor: 'Ground Floor',
-      toNodeId: 'GF_EV_IG',
-      label: 'Take Elevator 3 to the Ground Floor',
-    ),
+  static final List<FloorTransition> transitions = _buildTransitions();
 
-    // Ground Floor <-> 16th Floor
-    FloorTransition(
-      fromFloor: 'Ground Floor',
-      fromNodeId: 'GF_EV_IG',
-      toFloor: '16th Floor',
-      toNodeId: 'SF_EV2',
-      label: 'Take Elevator 3 to the 16th Floor',
-    ),
-    FloorTransition(
-      fromFloor: '16th Floor',
-      fromNodeId: 'SF_EV2',
-      toFloor: 'Ground Floor',
-      toNodeId: 'GF_EV_IG',
-      label: 'Take Elevator 3 to the Ground Floor',
-    ),
+  static List<FloorTransition> _buildTransitions() {
+    final result = <FloorTransition>[];
 
-    // 7th Floor <-> 10th Floor via Elevator 2
-    FloorTransition(
-      fromFloor: '7th Floor',
-      fromNodeId: '7F_EV_LEFT_Door',
-      toFloor: '10th Floor',
-      toNodeId: 'TF_EV2_Door',
-      label: 'Take Elevator 2 to the 10th Floor',
-    ),
-    FloorTransition(
-      fromFloor: '10th Floor',
-      fromNodeId: 'TF_EV2_Door',
-      toFloor: '7th Floor',
-      toNodeId: '7F_EV_LEFT_Door',
-      label: 'Take Elevator 2 to the 7th Floor',
-    ),
+    _elevators.forEach((elevator, stops) {
+      for (final from in stops.entries) {
+        for (final to in stops.entries) {
+          if (from.key == to.key) continue;
 
-    // 7th Floor <-> 10th Floor via Elevator 3
-    FloorTransition(
-      fromFloor: '7th Floor',
-      fromNodeId: '7F_EV_RIGHT_Door',
-      toFloor: '10th Floor',
-      toNodeId: 'TF_EV3_Door',
-      label: 'Take Elevator 3 to the 10th Floor',
-    ),
-    FloorTransition(
-      fromFloor: '10th Floor',
-      fromNodeId: 'TF_EV3_Door',
-      toFloor: '7th Floor',
-      toNodeId: '7F_EV_RIGHT_Door',
-      label: 'Take Elevator 3 to the 7th Floor',
-    ),
+          result.add(
+            FloorTransition(
+              fromFloor: from.key,
+              fromNodeId: from.value,
+              toFloor: to.key,
+              toNodeId: to.value,
+              label: 'Take $elevator to the ${to.key}',
+            ),
+          );
+        }
+      }
+    });
 
-    // 7th Floor <-> 16th Floor
-    FloorTransition(
-      fromFloor: '7th Floor',
-      fromNodeId: '7F_EV_RIGHT_Door',
-      toFloor: '16th Floor',
-      toNodeId: 'SF_EV2',
-      label: 'Take Elevator 3 to the 16th Floor',
-    ),
-    FloorTransition(
-      fromFloor: '16th Floor',
-      fromNodeId: 'SF_EV2',
-      toFloor: '7th Floor',
-      toNodeId: '7F_EV_RIGHT_Door',
-      label: 'Take Elevator 3 to the 7th Floor',
-    ),
+    return result;
+  }
 
-    // 10th Floor <-> 16th Floor
-    FloorTransition(
-      fromFloor: '10th Floor',
-      fromNodeId: 'TF_EV3_Door',
-      toFloor: '16th Floor',
-      toNodeId: 'SF_EV2',
-      label: 'Take Elevator 3 to the 16th Floor',
-    ),
-    FloorTransition(
-      fromFloor: '16th Floor',
-      fromNodeId: 'SF_EV2',
-      toFloor: '10th Floor',
-      toNodeId: 'TF_EV3_Door',
-      label: 'Take Elevator 3 to the 10th Floor',
-    ),
-  ];
-
-  List<FloorTransition> findAll(
-    String fromFloor,
-    String toFloor,
-  ) {
+  List<FloorTransition> findAll(String fromFloor, String toFloor) {
     return transitions.where((transition) {
-      return transition.fromFloor == fromFloor &&
-          transition.toFloor == toFloor;
+      return transition.fromFloor == fromFloor && transition.toFloor == toFloor;
     }).toList();
   }
 

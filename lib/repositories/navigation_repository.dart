@@ -705,7 +705,7 @@ class NavigationRepository {
       name: 'Back entrance hallway',
       x: 0.0778,
       y: 0.1652,
-      neighbors: ['GF_BE', 'GF_G3'],
+      neighbors: ['GF_BE', 'GF_G3', 'GF_ST_NW'],
     ),
     NavigationNode(
       id: 'GF_G3',
@@ -740,7 +740,7 @@ class NavigationRepository {
       name: 'South Hall (north)',
       x: 0.4778,
       y: 0.2753,
-      neighbors: ['GF_G12', 'GF_G6', 'GF_EV_IG'],
+      neighbors: ['GF_G12', 'GF_G6', 'GF_EV_IG', 'GF_EVL_H'],
     ),
     NavigationNode(
       id: 'GF_G8',
@@ -773,6 +773,34 @@ class NavigationRepository {
       y: 0.3230,
       neighbors: ['GF_G7', 'GF_G9'],
     ),
+    NavigationNode(
+      id: 'GF_EV_SS',
+      name: 'Elevator 2 entrance',
+      x: 0.3078,
+      y: 0.3231,
+      neighbors: ['GF_EVL_H'],
+    ),
+    NavigationNode(
+      id: 'GF_EVL_H',
+      name: 'Elevator 2 hallway',
+      x: 0.3722,
+      y: 0.3231,
+      neighbors: ['GF_EV_SS', 'GF_G7'],
+    ),
+    NavigationNode(
+      id: 'GF_ST_NW',
+      name: 'Emergency Exit (Northwest)',
+      x: 0.0633,
+      y: 0.0459,
+      neighbors: ['GF_G1'],
+    ),
+    NavigationNode(
+      id: 'GF_ST_NE',
+      name: 'Emergency Exit (Northeast)',
+      x: 0.9133,
+      y: 0.0477,
+      neighbors: ['GF_G10'],
+    ),
 
     NavigationNode(
       id: 'GF_G11',
@@ -786,7 +814,7 @@ class NavigationRepository {
       name: 'Clinic entrance area',
       x: 0.9189,
       y: 0.1652,
-      neighbors: ['GF_CL', 'GF_G11'],
+      neighbors: ['GF_CL', 'GF_G11', 'GF_ST_NE'],
     ),
     NavigationNode(
       id: 'GF_G12',
@@ -890,13 +918,8 @@ class NavigationRepository {
       neighbors: ['SF_H10'],
     ),
 
-    NavigationNode(
-      id: 'SF_EL',
-      name: 'Elevator Lobby',
-      x: 0.7000,
-      y: 0.4474,
-      neighbors: ['SF_EV2', 'SF_H4'],
-    ),
+    // The former elevator-lobby waypoint has been removed.
+    // The operational Elevator 3 node connects directly to the hallway.
 
     // SF_EV1 (North) intentionally excluded.
     // The North elevator has not been built and must not be used
@@ -906,7 +929,7 @@ class NavigationRepository {
       name: 'Elevator 3 entrance',
       x: 0.8920,
       y: 0.4236,
-      neighbors: ['SF_EL'],
+      neighbors: ['SF_H4'],
     ),
 
     NavigationNode(
@@ -953,10 +976,10 @@ class NavigationRepository {
     ),
     NavigationNode(
       id: 'SF_H4',
-      name: 'Elevator Lobby hallway',
+      name: 'Central hallway',
       x: 0.5280,
       y: 0.4512,
-      neighbors: ['SF_EL', 'SF_H3', 'SF_H5', 'SF_R1003'],
+      neighbors: ['SF_EV2', 'SF_H3', 'SF_H5', 'SF_R1003'],
     ),
     NavigationNode(
       id: 'SF_H5',

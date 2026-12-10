@@ -16,6 +16,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
 
   bool _isSignUp = false;
   bool _obscurePassword = true;
@@ -25,6 +26,7 @@ class _LoginScreenState extends State<LoginScreen> {
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
+    _confirmPasswordController.dispose();
     super.dispose();
   }
 
@@ -32,6 +34,7 @@ class _LoginScreenState extends State<LoginScreen> {
     _auth.clearError();
     setState(() {
       _isSignUp = !_isSignUp;
+      _confirmPasswordController.clear();
     });
   }
 
@@ -59,9 +62,9 @@ class _LoginScreenState extends State<LoginScreen> {
     final email = _emailController.text.trim();
 
     if (email.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter your email first.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Enter your email first.')));
       return;
     }
 
@@ -202,8 +205,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             if (email.isEmpty) {
                               return 'Please enter your email.';
                             }
-                            if (!email.contains('@') ||
-                                !email.contains('.')) {
+                            if (!email.contains('@') || !email.contains('.')) {
                               return 'Please enter a valid email.';
                             }
                             return null;
@@ -215,8 +217,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         TextFormField(
                           controller: _passwordController,
                           obscureText: _obscurePassword,
-                          textInputAction: TextInputAction.done,
-                          onFieldSubmitted: (_) => _submit(),
+                          textInputAction: _isSignUp
+                              ? TextInputAction.next
+                              : TextInputAction.done,
+                          onFieldSubmitted: _isSignUp ? null : (_) => _submit(),
                           decoration: InputDecoration(
                             labelText: 'Password',
                             prefixIcon: const Icon(Icons.lock_outline),
@@ -247,12 +251,36 @@ class _LoginScreenState extends State<LoginScreen> {
                           },
                         ),
 
+                        if (_isSignUp) ...[
+                          const SizedBox(height: 14),
+                          TextFormField(
+                            controller: _confirmPasswordController,
+                            obscureText: _obscurePassword,
+                            textInputAction: TextInputAction.done,
+                            onFieldSubmitted: (_) => _submit(),
+                            decoration: const InputDecoration(
+                              labelText: 'Confirm password',
+                              prefixIcon: Icon(Icons.lock_outline),
+                            ),
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please confirm your password.';
+                              }
+                              if (value != _passwordController.text) {
+                                return 'Passwords do not match.';
+                              }
+                              return null;
+                            },
+                          ),
+                        ],
+
                         if (!_isSignUp)
                           Align(
                             alignment: Alignment.centerRight,
                             child: TextButton(
-                              onPressed:
-                                  _auth.isLoading ? null : _forgotPassword,
+                              onPressed: _auth.isLoading
+                                  ? null
+                                  : _forgotPassword,
                               child: const Text('Forgot password?'),
                             ),
                           )

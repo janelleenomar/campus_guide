@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
@@ -8,10 +7,7 @@ import '../models/destination.dart';
 class DestinationReachedScreen extends StatelessWidget {
   final Destination destination;
 
-  const DestinationReachedScreen({
-    super.key,
-    required this.destination,
-  });
+  const DestinationReachedScreen({super.key, required this.destination});
 
   @override
   Widget build(BuildContext context) {
@@ -48,10 +44,7 @@ class DestinationReachedScreen extends StatelessWidget {
               const Text(
                 'You Have Arrived!',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 27,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 27, fontWeight: FontWeight.bold),
               ),
 
               const SizedBox(height: 10),
@@ -75,9 +68,7 @@ class DestinationReachedScreen extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.lightGreen,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: AppColors.lightGreen,
-                  ),
+                  border: Border.all(color: AppColors.lightGreen),
                 ),
                 child: Column(
                   children: [
@@ -119,10 +110,7 @@ class DestinationReachedScreen extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: Text(
                   'Location Information',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
               ),
 
@@ -149,16 +137,12 @@ class DestinationReachedScreen extends StatelessWidget {
                 width: double.infinity,
                 child: FilledButton.icon(
                   onPressed: () {
-                    Navigator.of(context).popUntil(
-                      (route) => route.isFirst,
-                    );
+                    Navigator.of(context).popUntil((route) => route.isFirst);
                   },
                   icon: const Icon(Icons.home_outlined),
                   label: const Text('Go Back Home'),
                   style: FilledButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 16,
-                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 16),
                   ),
                 ),
               ),
@@ -167,9 +151,7 @@ class DestinationReachedScreen extends StatelessWidget {
 
               TextButton.icon(
                 onPressed: () {
-                  Navigator.of(context).popUntil(
-                    (route) => route.isFirst,
-                  );
+                  Navigator.of(context).popUntil((route) => route.isFirst);
                 },
                 icon: const Icon(Icons.search),
                 label: const Text('Search Another Location'),
@@ -194,17 +176,11 @@ class DestinationReachedScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.grey.shade50,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: Colors.grey.shade200,
-        ),
+        border: Border.all(color: Colors.grey.shade200),
       ),
       child: Row(
         children: [
-          Icon(
-            icon,
-            color: AppColors.primaryGreen,
-            size: 24,
-          ),
+          Icon(icon, color: AppColors.primaryGreen, size: 24),
 
           const SizedBox(width: 14),
 
@@ -214,10 +190,7 @@ class DestinationReachedScreen extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey.shade600,
-                  ),
+                  style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                 ),
 
                 const SizedBox(height: 4),

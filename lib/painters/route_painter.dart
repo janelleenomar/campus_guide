@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../models/navigation_node.dart';
@@ -32,16 +31,10 @@ class RoutePainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round;
 
     final path = Path()
-      ..moveTo(
-        route.first.x * size.width,
-        route.first.y * size.height,
-      );
+      ..moveTo(route.first.x * size.width, route.first.y * size.height);
 
     for (final node in route.skip(1)) {
-      path.lineTo(
-        node.x * size.width,
-        node.y * size.height,
-      );
+      path.lineTo(node.x * size.width, node.y * size.height);
     }
 
     canvas.drawPath(path, routePaint);
@@ -50,19 +43,13 @@ class RoutePainter extends CustomPainter {
     final endPaint = Paint()..color = Colors.red;
 
     canvas.drawCircle(
-      Offset(
-        route.first.x * size.width,
-        route.first.y * size.height,
-      ),
+      Offset(route.first.x * size.width, route.first.y * size.height),
       6,
       startPaint,
     );
 
     canvas.drawCircle(
-      Offset(
-        route.last.x * size.width,
-        route.last.y * size.height,
-      ),
+      Offset(route.last.x * size.width, route.last.y * size.height),
       6,
       endPaint,
     );
@@ -80,27 +67,18 @@ class RoutePainter extends CustomPainter {
     );
 
     for (final node in debugNodes) {
-      final offset = Offset(
-        node.x * size.width,
-        node.y * size.height,
-      );
+      final offset = Offset(node.x * size.width, node.y * size.height);
 
       canvas.drawCircle(offset, 3, nodePaint);
 
       if (!showDebugLabels) continue;
 
       final textPainter = TextPainter(
-        text: TextSpan(
-          text: node.id,
-          style: labelStyle,
-        ),
+        text: TextSpan(text: node.id, style: labelStyle),
         textDirection: TextDirection.ltr,
       )..layout();
 
-      textPainter.paint(
-        canvas,
-        offset + const Offset(5, -5),
-      );
+      textPainter.paint(canvas, offset + const Offset(5, -5));
 
       textPainter.dispose();
     }

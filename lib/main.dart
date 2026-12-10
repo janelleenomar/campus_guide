@@ -3,14 +3,16 @@ import 'package:flutter/material.dart';
 
 import 'firebase_options.dart';
 import 'theme/app_theme.dart';
+import 'viewmodels/auth_viewmodel.dart';
 import 'views/auth_gate.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  // Keep every signed-in account's profile and saved locations in sync.
+  AuthViewModel.shared.startSync();
 
   runApp(const CampusGuideApp());
 }

@@ -1,4 +1,3 @@
-
 import 'dart:math';
 import '../models/navigation_node.dart';
 
@@ -29,12 +28,7 @@ class NavigationService {
     double totalDistance = 0;
 
     for (int i = 0; i < path.length - 1; i++) {
-      totalDistance += _distance(
-        path[i],
-        path[i + 1],
-        mapWidth,
-        mapHeight,
-      );
+      totalDistance += _distance(path[i], path[i + 1], mapWidth, mapHeight);
     }
 
     return totalDistance;
@@ -89,12 +83,9 @@ class NavigationService {
     required double mapWidth,
     required double mapHeight,
   }) {
-    final nodeMap = {
-      for (final node in nodes) node.id: node,
-    };
+    final nodeMap = {for (final node in nodes) node.id: node};
 
-    if (!nodeMap.containsKey(startId) ||
-        !nodeMap.containsKey(endId)) {
+    if (!nodeMap.containsKey(startId) || !nodeMap.containsKey(endId)) {
       return [];
     }
 
@@ -133,12 +124,7 @@ class NavigationService {
 
         final newDistance =
             distances[current]! +
-            _distance(
-              currentNode,
-              neighbor,
-              mapWidth,
-              mapHeight,
-            );
+            _distance(currentNode, neighbor, mapWidth, mapHeight);
 
         if (newDistance < distances[neighborId]!) {
           distances[neighborId] = newDistance;

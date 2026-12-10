@@ -14,17 +14,18 @@ class AppColors {
 
 class AppTheme {
   static ThemeData light() {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: AppColors.primaryGreen,
-      brightness: Brightness.light,
-    ).copyWith(
-      primary: AppColors.primaryGreen,
-      onPrimary: Colors.white,
-      primaryContainer: AppColors.lightGreen,
-      onPrimaryContainer: AppColors.darkGreen,
-      surface: Colors.white,
-      surfaceContainerHighest: AppColors.paleGreen,
-    );
+    final colorScheme =
+        ColorScheme.fromSeed(
+          seedColor: AppColors.primaryGreen,
+          brightness: Brightness.light,
+        ).copyWith(
+          primary: AppColors.primaryGreen,
+          onPrimary: Colors.white,
+          primaryContainer: AppColors.lightGreen,
+          onPrimaryContainer: AppColors.darkGreen,
+          surface: Colors.white,
+          surfaceContainerHighest: AppColors.paleGreen,
+        );
 
     final outline = AppColors.border;
 
@@ -74,10 +75,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
-          padding: const EdgeInsets.symmetric(
-            horizontal: 20,
-            vertical: 14,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         ),
       ),
 
@@ -103,9 +101,7 @@ class AppTheme {
       ),
 
       chipTheme: ChipThemeData(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         side: BorderSide(color: outline),
       ),
     );

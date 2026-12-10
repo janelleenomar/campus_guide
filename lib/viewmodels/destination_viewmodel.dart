@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
@@ -20,6 +22,7 @@ class DestinationViewModel extends ChangeNotifier {
   Destination? _selectedDestination;
   String? _savedUserId;
   bool _isLoadingSaved = false;
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _savedSubscription;
 
   List<Destination> get allDestinations => List.unmodifiable(_destinations);
 
@@ -27,8 +30,7 @@ class DestinationViewModel extends ChangeNotifier {
 
   Destination? get selectedDestination => _selectedDestination;
 
-  Set<String> get savedDestinationIds =>
-      Set.unmodifiable(_savedDestinationIds);
+  Set<String> get savedDestinationIds => Set.unmodifiable(_savedDestinationIds);
 
   bool get isLoadingSaved => _isLoadingSaved;
 
@@ -67,43 +69,61 @@ class DestinationViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Starts a live sync of the signed-in account's saved locations.
+  ///
+  /// The list is read from `users/{uid}/savedDestinations`, so each account
+  /// sees only its own bookmarks, and a change made on one device shows up on
+  /// the others. Safe to call more than once.
   Future<void> loadSavedDestinations() async {
     loadDestinations();
 
     final user = _auth.currentUser;
 
     if (user == null) {
-      _savedDestinationIds.clear();
-      _savedUserId = null;
-      notifyListeners();
+      clearSavedForSignedOutUser();
       return;
     }
 
-    if (_savedUserId == user.uid && _savedDestinationIds.isNotEmpty) {
-      return;
-    }
+    // Already syncing this account.
+    if (_savedUserId == user.uid && _savedSubscription != null) return;
 
+    await _savedSubscription?.cancel();
+    _savedSubscription = null;
+
+    // Never show one account's bookmarks while another account loads.
+    _savedDestinationIds.clear();
     _savedUserId = user.uid;
     _isLoadingSaved = true;
     notifyListeners();
 
-    try {
-      final snapshot = await _firestore
-          .collection('users')
-          .doc(user.uid)
-          .collection('savedDestinations')
-          .get();
+    _savedSubscription = _firestore
+        .collection('users')
+        .doc(user.uid)
+        .collection('savedDestinations')
+        .snapshots()
+        .listen(
+          (snapshot) {
+            // Ignore updates that arrive after the account changed.
+            if (_auth.currentUser?.uid != user.uid ||
+                _savedUserId != user.uid) {
+              return;
+            }
 
-      _savedDestinationIds
-        ..clear()
-        ..addAll(snapshot.docs.map((doc) => doc.id));
-    } catch (_) {
-      // Keep the app usable even when Firestore is temporarily unavailable.
-      _savedDestinationIds.clear();
-    } finally {
-      _isLoadingSaved = false;
-      notifyListeners();
-    }
+            _savedDestinationIds
+              ..clear()
+              ..addAll(snapshot.docs.map((doc) => doc.id));
+            _isLoadingSaved = false;
+            notifyListeners();
+          },
+          onError: (Object error) {
+            debugPrint('Saved destinations sync failed: $error');
+
+            if (_savedUserId == user.uid) {
+              _isLoadingSaved = false;
+              notifyListeners();
+            }
+          },
+        );
   }
 
   Future<void> toggleSaved(String destinationId) async {
@@ -113,6 +133,7 @@ class DestinationViewModel extends ChangeNotifier {
 
     final wasSaved = _savedDestinationIds.contains(destinationId);
 
+    // Update the screen right away; the live sync confirms it.
     if (wasSaved) {
       _savedDestinationIds.remove(destinationId);
     } else {
@@ -121,9 +142,8 @@ class DestinationViewModel extends ChangeNotifier {
 
     notifyListeners();
 
-    final reference = _firestore
-        .collection('users')
-        .doc(user.uid)
+    final userReference = _firestore.collection('users').doc(user.uid);
+    final reference = userReference
         .collection('savedDestinations')
         .doc(destinationId);
 
@@ -131,19 +151,44 @@ class DestinationViewModel extends ChangeNotifier {
       if (wasSaved) {
         await reference.delete();
       } else {
+        final destination = getDestinationById(destinationId);
         await reference.set({
           'destinationId': destinationId,
+          'destinationName': destination?.name ?? '',
+          'category': destination?.category ?? '',
+          'building': destination?.building ?? '',
+          'floor': destination?.floor ?? '',
           'savedAt': FieldValue.serverTimestamp(),
-        });
+          'updatedAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
       }
-    } catch (_) {
-      // Roll back the local change if Firestore did not save it.
-      if (wasSaved) {
-        _savedDestinationIds.add(destinationId);
-      } else {
-        _savedDestinationIds.remove(destinationId);
+    } catch (error) {
+      debugPrint('Saving destination failed: $error');
+
+      // Only roll back if this account is still the active account.
+      if (_auth.currentUser?.uid == user.uid && _savedUserId == user.uid) {
+        if (wasSaved) {
+          _savedDestinationIds.add(destinationId);
+        } else {
+          _savedDestinationIds.remove(destinationId);
+        }
+        notifyListeners();
       }
-      notifyListeners();
+      return;
+    }
+
+    // Keep the profile's sync time fresh. A failure here must not undo the
+    // bookmark that was just saved.
+    try {
+      await userReference.set({
+        'uid': user.uid,
+        'email': user.email ?? '',
+        'displayName': user.displayName ?? '',
+        'name': user.displayName ?? '',
+        'lastSyncedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+    } catch (error) {
+      debugPrint('Profile sync failed: $error');
     }
   }
 
@@ -191,8 +236,11 @@ class DestinationViewModel extends ChangeNotifier {
   }
 
   void clearSavedForSignedOutUser() {
+    _savedSubscription?.cancel();
+    _savedSubscription = null;
     _savedDestinationIds.clear();
     _savedUserId = null;
+    _isLoadingSaved = false;
     notifyListeners();
   }
 }
