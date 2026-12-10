@@ -23,9 +23,7 @@ class CampusGuideBrandMark extends StatelessWidget {
           width: size,
           height: size,
           decoration: BoxDecoration(
-            color: light
-                ? Colors.white.withOpacity(0.12)
-                : AppColors.lightGreen,
+            color: light ? Colors.white.withValues(alpha: 0.12) : AppColors.lightGreen,
             borderRadius: BorderRadius.circular(size * .28),
             border: Border.all(
               color: light ? Colors.white24 : AppColors.border,
@@ -34,19 +32,13 @@ class CampusGuideBrandMark extends StatelessWidget {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              Icon(
-                Icons.account_balance_outlined,
-                size: size * .58,
-                color: foreground,
-              ),
+              Icon(Icons.account_balance_outlined,
+                  size: size * .58, color: foreground),
               Positioned(
                 right: size * .12,
                 top: size * .10,
-                child: Icon(
-                  Icons.location_on,
-                  size: size * .32,
-                  color: AppColors.accentGold,
-                ),
+                child: Icon(Icons.location_on,
+                    size: size * .32, color: AppColors.accentGold),
               ),
             ],
           ),

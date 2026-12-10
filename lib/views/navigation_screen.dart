@@ -47,6 +47,8 @@ class _NavigationScreenState extends State<NavigationScreen> {
   bool _showDebugLabels = false;
   bool _showStartingFloor = false;
   bool _suppressMessages = false;
+  bool _routeCalculated = false;
+  bool _navigationStarted = false;
 
   bool get _hasCrossFloorRoute =>
       _firstLegRoute.isNotEmpty && _route.isNotEmpty;
@@ -165,10 +167,8 @@ class _NavigationScreenState extends State<NavigationScreen> {
     final options = _startOptions;
     _startOptionId = options.isNotEmpty ? options.first.destination.id : null;
 
-    // Show the route from the default start straight away.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _calculateRoute(silent: true);
-    });
+    // The route is intentionally not calculated until the user taps
+    // Find Route.
   }
 
   @override
@@ -201,9 +201,28 @@ class _NavigationScreenState extends State<NavigationScreen> {
       _firstLegRoute = [];
       _showStartingFloor = false;
       _transitionLabel = null;
+      _routeCalculated = false;
+      _navigationStarted = false;
     });
     _resetMap();
-    _calculateRoute();
+  }
+
+  void _handleRouteAction() {
+    if (!_routeCalculated) {
+      _calculateRoute();
+      final hasRoute = _route.isNotEmpty;
+      if (mounted) {
+        setState(() {
+          _routeCalculated = hasRoute;
+          _navigationStarted = false;
+        });
+      }
+      return;
+    }
+
+    if (!_navigationStarted) {
+      setState(() => _navigationStarted = true);
+    }
   }
 
   // Map-coordinate distance, not calibrated physical walking distance.
@@ -711,21 +730,37 @@ class _NavigationScreenState extends State<NavigationScreen> {
                       _firstLegRoute = [];
                       _showStartingFloor = false;
                       _transitionLabel = null;
+                      _routeCalculated = false;
+                      _navigationStarted = false;
                     });
-                    _calculateRoute();
+                    _resetMap();
                   },
                 ),
                 const SizedBox(height: 12),
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton.icon(
-                    onPressed: _selectedStart == null ? null : _calculateRoute,
-                    icon: const Icon(Icons.route_rounded),
-                    label: const Text('Find Route'),
+                    onPressed: _selectedStart == null ||
+                            !_isDestinationSupported
+                        ? null
+                        : _handleRouteAction,
+                    icon: Icon(
+                      _routeCalculated
+                          ? Icons.navigation_rounded
+                          : Icons.route_rounded,
+                    ),
+                    label: Text(
+                      _navigationStarted
+                          ? 'Navigation Started'
+                          : _routeCalculated
+                              ? 'Start Navigation'
+                              : 'Find Route',
+                    ),
                   ),
                 ),
                 const SizedBox(height: 22),
               ],
+              if (_routeCalculated && _route.isNotEmpty) ...[
               Row(
                 children: [
                   const Expanded(
@@ -836,26 +871,27 @@ class _NavigationScreenState extends State<NavigationScreen> {
                   height: 1.5,
                 ),
               ),
-              const SizedBox(height: 22),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: _route.isEmpty
-                      ? null
-                      : () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => DestinationReachedScreen(
-                                destination: destination,
-                              ),
-                            ),
-                          );
-                        },
-                  icon: const Icon(Icons.check_circle_outline),
-                  label: const Text('Arrived'),
+              ],
+              if (_routeCalculated && _route.isNotEmpty) ...[
+                const SizedBox(height: 22),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => DestinationReachedScreen(
+                            destination: destination,
+                          ),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.check_circle_outline),
+                    label: const Text('Arrived'),
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),
