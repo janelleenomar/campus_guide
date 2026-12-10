@@ -505,7 +505,7 @@ class _FullScreenMapState extends State<FullScreenMap> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.warmWhite,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,

@@ -1,20 +1,23 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  static const Color primaryGreen = Color(0xFF16A34A);
-  static const Color darkGreen = Color(0xFF166534);
-  static const Color lightGreen = Color(0xFFDCFCE7);
-  static const Color paleGreen = Color(0xFFF0FDF4);
-  static const Color textDark = Color(0xFF17211B);
-  static const Color textMuted = Color(0xFF66736B);
-  static const Color border = Color(0xFFE4E9E5);
+  static const Color primaryGreen = Color(0xFF145A3A);
+  static const Color darkGreen = Color(0xFF0B3D2E);
+  static const Color secondaryGreen = Color(0xFF287A50);
+  static const Color lightGreen = Color(0xFFE5F2E9);
+  static const Color paleGreen = Color(0xFFF3F8F3);
+  static const Color warmWhite = Color(0xFFFAFBF8);
+  static const Color textDark = Color(0xFF202B24);
+  static const Color textMuted = Color(0xFF78847C);
+  static const Color border = Color(0xFFE2EAE3);
+  static const Color accentGold = Color(0xFFD6B45A);
 
   const AppColors._();
 }
 
 class AppTheme {
   static ThemeData light() {
-    final colorScheme =
+    final scheme =
         ColorScheme.fromSeed(
           seedColor: AppColors.primaryGreen,
           brightness: Brightness.light,
@@ -23,87 +26,120 @@ class AppTheme {
           onPrimary: Colors.white,
           primaryContainer: AppColors.lightGreen,
           onPrimaryContainer: AppColors.darkGreen,
+          secondary: AppColors.accentGold,
           surface: Colors.white,
           surfaceContainerHighest: AppColors.paleGreen,
         );
 
     final outline = AppColors.border;
+    final rounded = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(18),
+      side: const BorderSide(color: AppColors.border),
+    );
 
     return ThemeData(
       useMaterial3: true,
-      colorScheme: colorScheme,
-      scaffoldBackgroundColor: Colors.white,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: AppColors.warmWhite,
       fontFamily: 'Roboto',
-
       appBarTheme: const AppBarTheme(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.warmWhite,
         foregroundColor: AppColors.textDark,
         elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: false,
+        titleTextStyle: TextStyle(
+          color: AppColors.textDark,
+          fontSize: 20,
+          fontWeight: FontWeight.w700,
+        ),
       ),
-
       cardTheme: CardThemeData(
         color: Colors.white,
         elevation: 0,
         margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: outline),
-        ),
+        shape: rounded,
       ),
-
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: Colors.white,
         indicatorColor: AppColors.lightGreen,
-        labelTextStyle: WidgetStateProperty.resolveWith((states) {
-          return TextStyle(
-            fontSize: 12,
+        elevation: 8,
+        height: 68,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => TextStyle(
+            fontSize: 11,
             fontWeight: states.contains(WidgetState.selected)
                 ? FontWeight.w700
                 : FontWeight.w500,
             color: states.contains(WidgetState.selected)
                 ? AppColors.darkGreen
                 : AppColors.textMuted,
-          );
-        }),
+          ),
+        ),
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            color: states.contains(WidgetState.selected)
+                ? AppColors.primaryGreen
+                : AppColors.textMuted,
+          ),
+        ),
       ),
-
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.primaryGreen,
           foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
+          minimumSize: const Size(48, 50),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          textStyle: const TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
-
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.primaryGreen,
+          side: const BorderSide(color: AppColors.border),
+          minimumSize: const Size(48, 48),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+        ),
+      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.paleGreen,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 15,
+        ),
         hintStyle: const TextStyle(color: AppColors.textMuted),
+        labelStyle: const TextStyle(color: AppColors.textMuted),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(15),
           borderSide: BorderSide(color: outline),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(15),
           borderSide: BorderSide(color: outline),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(15),
           borderSide: const BorderSide(
             color: AppColors.primaryGreen,
             width: 1.5,
           ),
         ),
       ),
-
       chipTheme: ChipThemeData(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        side: BorderSide(color: outline),
+        backgroundColor: Colors.white,
+        selectedColor: AppColors.lightGreen,
+        side: const BorderSide(color: AppColors.border),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+        labelStyle: const TextStyle(color: AppColors.textDark),
       ),
+      dividerColor: AppColors.border,
     );
   }
 }

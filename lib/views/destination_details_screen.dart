@@ -17,6 +17,7 @@ class DestinationDetailsScreen extends StatelessWidget {
     final viewModel = DestinationViewModel.shared;
 
     return Scaffold(
+      backgroundColor: AppColors.warmWhite,
       appBar: AppBar(
         title: const Text('Location Details'),
         actions: [

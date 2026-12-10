@@ -41,6 +41,7 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.warmWhite,
       appBar: AppBar(title: const Text('Profile')),
       body: SafeArea(
         child: StreamBuilder<User?>(

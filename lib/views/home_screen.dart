@@ -5,6 +5,7 @@ import '../theme/app_theme.dart';
 import '../viewmodels/destination_viewmodel.dart';
 import 'destination_details_screen.dart';
 import 'profile_screen.dart';
+import '../widgets/campus_guide_brand_mark.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -139,19 +140,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildTopHeader() {
     return Row(
       children: [
-        Container(
-          height: 48,
-          width: 48,
-          decoration: BoxDecoration(
-            color: AppColors.lightGreen,
-            borderRadius: BorderRadius.circular(15),
-          ),
-          child: const Icon(
-            Icons.location_on_rounded,
-            color: AppColors.primaryGreen,
-            size: 28,
-          ),
-        ),
+        const CampusGuideBrandMark(size: 48),
         const SizedBox(width: 12),
         const Expanded(
           child: Column(

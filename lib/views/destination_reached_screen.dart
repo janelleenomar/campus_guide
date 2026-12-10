@@ -12,6 +12,7 @@ class DestinationReachedScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.warmWhite,
       appBar: AppBar(
         title: const Text('Destination Reached'),
         automaticallyImplyLeading: false,

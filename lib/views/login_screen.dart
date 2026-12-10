@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../viewmodels/auth_viewmodel.dart';
+import '../widgets/campus_guide_brand_mark.dart';
+import '../theme/app_theme.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -88,6 +90,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
+      backgroundColor: AppColors.warmWhite,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -103,18 +106,20 @@ class _LoginScreenState extends State<LoginScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         // Branding
-                        Center(
-                          child: Container(
-                            height: 72,
-                            width: 72,
-                            decoration: BoxDecoration(
-                              color: colorScheme.primaryContainer,
-                              borderRadius: BorderRadius.circular(22),
-                            ),
-                            child: Icon(
-                              Icons.location_on_rounded,
-                              size: 40,
-                              color: colorScheme.primary,
+                        const Center(
+                          child: CampusGuideBrandMark(
+                            size: 76,
+                            showWordmark: true,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        const Center(
+                          child: Text(
+                            'Find Your Way Around Campus',
+                            style: TextStyle(
+                              color: AppColors.textMuted,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),

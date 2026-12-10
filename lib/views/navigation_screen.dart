@@ -618,6 +618,7 @@ class _NavigationScreenState extends State<NavigationScreen> {
     final options = _startOptions;
 
     return Scaffold(
+      backgroundColor: AppColors.warmWhite,
       appBar: AppBar(title: const Text('Navigation')),
       body: SafeArea(
         child: SingleChildScrollView(
