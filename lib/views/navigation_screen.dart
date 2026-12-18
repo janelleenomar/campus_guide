@@ -181,6 +181,19 @@ class _NavigationScreenState extends State<NavigationScreen> {
     _mapController.value = Matrix4.identity();
   }
 
+  void _clearRoute() {
+    setState(() {
+      _route = [];
+      _firstLegRoute = [];
+      _transitionLabel = null;
+      _showStartingFloor = false;
+      _routeCalculated = false;
+      _navigationStarted = false;
+    });
+
+    _resetMap();
+  }
+
   List<String> _departureNodeIds(Destination destination) {
     // The library has a designated exit separate from its entrance.
     if (destination.id == '7F_LIBRARY') {
@@ -740,8 +753,8 @@ class _NavigationScreenState extends State<NavigationScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton.icon(
-                    onPressed: _selectedStart == null ||
-                            !_isDestinationSupported
+                    onPressed:
+                        _selectedStart == null || !_isDestinationSupported
                         ? null
                         : _handleRouteAction,
                     icon: Icon(
@@ -753,124 +766,191 @@ class _NavigationScreenState extends State<NavigationScreen> {
                       _navigationStarted
                           ? 'Navigation Started'
                           : _routeCalculated
-                              ? 'Start Navigation'
-                              : 'Find Route',
+                          ? 'Start Navigation'
+                          : 'Find Route',
                     ),
                   ),
                 ),
                 const SizedBox(height: 22),
               ],
               if (_routeCalculated && _route.isNotEmpty) ...[
-              Row(
-                children: [
-                  const Expanded(
-                    child: Text(
-                      'Route Overview',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                  if (_isDestinationSupported)
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text(
-                          'Debug nodes',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textMuted,
-                          ),
-                        ),
-                        Switch(
-                          value: _showDebugNodes,
-                          onChanged: (value) {
-                            setState(() {
-                              _showDebugNodes = value;
-                            });
-                          },
-                        ),
-                      ],
-                    ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              if (_hasCrossFloorRoute) _buildFloorSelector(),
-              if (_showDebugNodes)
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Show node labels'),
-                  value: _showDebugLabels,
-                  onChanged: (value) {
-                    setState(() {
-                      _showDebugLabels = value;
-                    });
-                  },
-                ),
-              _buildRouteMap(),
-              if (_hasCrossFloorRoute) ...[
-                const SizedBox(height: 10),
-                Text(_transitionLabel ?? ''),
                 const SizedBox(height: 8),
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton.icon(
-                    onPressed: () => _selectRouteFloor(!_showStartingFloor),
-                    icon: Icon(
-                      _showStartingFloor
-                          ? Icons.arrow_forward
-                          : Icons.arrow_back,
-                    ),
-                    label: Text(
-                      _showStartingFloor
-                          ? 'View next floor'
-                          : 'View previous floor',
-                    ),
+                    onPressed: _clearRoute,
+                    icon: const Icon(Icons.clear_rounded),
+                    label: const Text('Clear Route'),
                   ),
                 ),
               ],
-              if (_route.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 14,
-                  runSpacing: 8,
+              if (_routeCalculated && _route.isNotEmpty) ...[
+                SizedBox(
+                  width: double.infinity,
+                  child: Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Your Route',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            'From: ${_selectedStart?.destination.name ?? "Unknown"}',
+                          ),
+                          Text(
+                            'Floor: ${_selectedStart?.destination.floor ?? "Unknown"}',
+                          ),
+                          const SizedBox(height: 8),
+                          Text('To: ${_destination.name}'),
+                          Text('Floor: ${_destination.floor}'),
+                          if (_hasCrossFloorRoute &&
+                              _transitionLabel != null) ...[
+                            const SizedBox(height: 8),
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Icon(
+                                  Icons.elevator_outlined,
+                                  size: 20,
+                                  color: Color(0xFF176B46),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    _transitionLabel!,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Row(
                   children: [
-                    const _LegendItem(color: Colors.blue, label: 'Start'),
-                    const _LegendItem(
-                      color: AppColors.primaryGreen,
-                      label: 'Route',
+                    const Expanded(
+                      child: Text(
+                        'Route Overview',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
                     ),
-                    _LegendItem(
-                      color: Colors.red,
-                      label: _viewingStartingFloor ? 'Elevator' : 'Destination',
-                    ),
-                    const _LegendItem(
-                      color: Colors.orange,
-                      label: 'Debug node',
-                    ),
+                    if (_isDestinationSupported)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text(
+                            'Debug nodes',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                          Switch(
+                            value: _showDebugNodes,
+                            onChanged: (value) {
+                              setState(() {
+                                _showDebugNodes = value;
+                              });
+                            },
+                          ),
+                        ],
+                      ),
                   ],
                 ),
-                const SizedBox(height: 22),
-                const Text(
-                  'Route Waypoints',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-                ),
                 const SizedBox(height: 10),
-                ..._buildInstructions(),
-              ],
-              const SizedBox(height: 12),
-              const Text(
-                'Routes use predefined map waypoints. Search for your '
-                'starting location, or keep the Main Entrance. Routes '
-                'between floors use Elevator 2 (Ground, 7th and 10th) '
-                'and Elevator 3 (all floors).',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: AppColors.textMuted,
-                  height: 1.5,
+                if (_hasCrossFloorRoute) _buildFloorSelector(),
+                if (_showDebugNodes)
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Show node labels'),
+                    value: _showDebugLabels,
+                    onChanged: (value) {
+                      setState(() {
+                        _showDebugLabels = value;
+                      });
+                    },
+                  ),
+                _buildRouteMap(),
+                if (_hasCrossFloorRoute) ...[
+                  const SizedBox(height: 10),
+                  Text(_transitionLabel ?? ''),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: () => _selectRouteFloor(!_showStartingFloor),
+                      icon: Icon(
+                        _showStartingFloor
+                            ? Icons.arrow_forward
+                            : Icons.arrow_back,
+                      ),
+                      label: Text(
+                        _showStartingFloor
+                            ? 'View next floor'
+                            : 'View previous floor',
+                      ),
+                    ),
+                  ),
+                ],
+                if (_route.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 14,
+                    runSpacing: 8,
+                    children: [
+                      const _LegendItem(color: Colors.blue, label: 'Start'),
+                      const _LegendItem(
+                        color: AppColors.primaryGreen,
+                        label: 'Route',
+                      ),
+                      _LegendItem(
+                        color: Colors.red,
+                        label: _viewingStartingFloor
+                            ? 'Elevator'
+                            : 'Destination',
+                      ),
+                      const _LegendItem(
+                        color: Colors.orange,
+                        label: 'Debug node',
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 22),
+                  const Text(
+                    'Route Waypoints',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 10),
+                  ..._buildInstructions(),
+                ],
+                const SizedBox(height: 12),
+                const Text(
+                  'Routes use predefined map waypoints. Search for your '
+                  'starting location, or keep the Main Entrance. Routes '
+                  'between floors use Elevator 2 (Ground, 7th and 10th) '
+                  'and Elevator 3 (all floors).',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textMuted,
+                    height: 1.5,
+                  ),
                 ),
-              ),
               ],
               if (_routeCalculated && _route.isNotEmpty) ...[
                 const SizedBox(height: 22),
