@@ -37,6 +37,8 @@ class _NavigationScreenState extends State<NavigationScreen> {
   final NavigationRepository _repository = NavigationRepository();
   final NavigationService _navigationService = NavigationService();
   final TransformationController _mapController = TransformationController();
+  final ScrollController _scrollController = ScrollController();
+  final GlobalKey _routeMapKey = GlobalKey();
 
   late Destination _destination;
   String? _startOptionId;
@@ -174,6 +176,7 @@ class _NavigationScreenState extends State<NavigationScreen> {
   @override
   void dispose() {
     _mapController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -235,6 +238,17 @@ class _NavigationScreenState extends State<NavigationScreen> {
 
     if (!_navigationStarted) {
       setState(() => _navigationStarted = true);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final targetContext = _routeMapKey.currentContext;
+        if (targetContext == null) return;
+        Scrollable.ensureVisible(
+          targetContext,
+          alignment: 0.0,
+          duration: const Duration(milliseconds: 650),
+          curve: Curves.easeInOutCubic,
+        );
+      });
     }
   }
 
@@ -492,10 +506,13 @@ class _NavigationScreenState extends State<NavigationScreen> {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(13),
-                child: Row(
+            child: Container(
+              decoration: BoxDecoration(
+                color: AppColors.paleGreen,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              padding: const EdgeInsets.all(13),
+              child: Row(
                   children: [
                     Icon(icon, color: AppColors.primaryGreen),
                     const SizedBox(width: 10),
@@ -503,7 +520,6 @@ class _NavigationScreenState extends State<NavigationScreen> {
                   ],
                 ),
               ),
-            ),
           ),
         ],
       ),
@@ -654,7 +670,9 @@ class _NavigationScreenState extends State<NavigationScreen> {
       appBar: AppBar(title: const Text('Navigation')),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
+          controller: _scrollController,
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 32),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -676,43 +694,71 @@ class _NavigationScreenState extends State<NavigationScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 18),
-              const Text(
-                'Your Destination',
-                style: TextStyle(fontSize: 14, color: AppColors.textMuted),
-              ),
-              const SizedBox(height: 5),
-              Text(
-                destination.name,
-                style: const TextStyle(
-                  fontSize: 25,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textDark,
+              const SizedBox(height: 16),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'YOUR DESTINATION',
+                        style: TextStyle(
+                          fontSize: 11,
+                          letterSpacing: 0.8,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(11),
+                            decoration: BoxDecoration(
+                              color: AppColors.lightGreen,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: const Icon(
+                              Icons.place_rounded,
+                              color: AppColors.primaryGreen,
+                              size: 25,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  destination.name,
+                                  style: const TextStyle(
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.textDark,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                _InfoLine(
+                                  icon: Icons.apartment_outlined,
+                                  label: destination.building,
+                                ),
+                                const SizedBox(height: 5),
+                                _InfoLine(
+                                  icon: Icons.layers_outlined,
+                                  label: destination.floor,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  const Icon(
-                    Icons.apartment_outlined,
-                    color: AppColors.primaryGreen,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text(destination.building)),
-                ],
-              ),
-              const SizedBox(height: 7),
-              Row(
-                children: [
-                  const Icon(
-                    Icons.layers_outlined,
-                    color: AppColors.primaryGreen,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(destination.floor),
-                ],
-              ),
-              const SizedBox(height: 22),
+              const SizedBox(height: 20),
               if (_isDestinationSupported) ...[
                 Row(
                   children: [
@@ -779,67 +825,104 @@ class _NavigationScreenState extends State<NavigationScreen> {
                   width: double.infinity,
                   child: OutlinedButton.icon(
                     onPressed: _clearRoute,
-                    icon: const Icon(Icons.clear_rounded),
+                    icon: const Icon(Icons.close_rounded),
                     label: const Text('Clear Route'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.primaryGreen,
+                      side: const BorderSide(color: AppColors.border),
+                      backgroundColor: Colors.white,
+                    ),
                   ),
                 ),
               ],
               if (_routeCalculated && _route.isNotEmpty) ...[
-                SizedBox(
-                  width: double.infinity,
-                  child: Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'Your Route',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            'From: ${_selectedStart?.destination.name ?? "Unknown"}',
-                          ),
-                          Text(
-                            'Floor: ${_selectedStart?.destination.floor ?? "Unknown"}',
-                          ),
-                          const SizedBox(height: 8),
-                          Text('To: ${_destination.name}'),
-                          Text('Floor: ${_destination.floor}'),
-                          if (_hasCrossFloorRoute &&
-                              _transitionLabel != null) ...[
-                            const SizedBox(height: 8),
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Icon(
-                                  Icons.elevator_outlined,
-                                  size: 20,
-                                  color: Color(0xFF176B46),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.alt_route_rounded,
+                                color: AppColors.primaryGreen),
+                            const SizedBox(width: 8),
+                            const Expanded(
+                              child: Text(
+                                'Your Route',
+                                style: TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w800,
                                 ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    _transitionLabel!,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w500,
-                                    ),
+                              ),
+                            ),
+                            if (_navigationStarted)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 9, vertical: 5),
+                                decoration: BoxDecoration(
+                                  color: AppColors.lightGreen,
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: const Text(
+                                  'In progress',
+                                  style: TextStyle(
+                                    color: AppColors.darkGreen,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
-                              ],
-                            ),
+                              ),
                           ],
+                        ),
+                        const SizedBox(height: 16),
+                        _RoutePoint(
+                          icon: Icons.my_location_rounded,
+                          title: 'From',
+                          name: _selectedStart?.destination.name ?? 'Unknown',
+                          floor: _selectedStart?.destination.floor ?? 'Unknown',
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(left: 11),
+                          child: Container(
+                            height: 18,
+                            width: 2,
+                            color: AppColors.lightGreen,
+                          ),
+                        ),
+                        _RoutePoint(
+                          icon: Icons.location_on_rounded,
+                          title: 'To',
+                          name: _destination.name,
+                          floor: _destination.floor,
+                        ),
+                        if (_hasCrossFloorRoute && _transitionLabel != null) ...[
+                          const Divider(height: 24),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Icon(Icons.elevator_outlined,
+                                  color: AppColors.primaryGreen),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  _transitionLabel!,
+                                  style: const TextStyle(
+                                    color: AppColors.textDark,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ],
-                      ),
+                      ],
                     ),
                   ),
                 ),
                 const SizedBox(height: 16),
                 Row(
+                  key: _routeMapKey,
                   children: [
                     const Expanded(
                       child: Text(
@@ -932,12 +1015,42 @@ class _NavigationScreenState extends State<NavigationScreen> {
                     ],
                   ),
                   const SizedBox(height: 22),
-                  const Text(
-                    'Route Waypoints',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.format_list_numbered_rounded,
+                                color: AppColors.primaryGreen, size: 24),
+                            const SizedBox(width: 9),
+                            const Expanded(
+                              child: Text(
+                                'Navigation Instructions',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.textDark,
+                                ),
+                              ),
+                            ),
+                            if (_navigationStarted)
+                              const Icon(Icons.navigation_rounded,
+                                  color: AppColors.primaryGreen),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        ..._buildInstructions(),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 10),
-                  ..._buildInstructions(),
                 ],
                 const SizedBox(height: 12),
                 const Text(
@@ -976,6 +1089,70 @@ class _NavigationScreenState extends State<NavigationScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _InfoLine extends StatelessWidget {
+  const _InfoLine({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 17, color: AppColors.primaryGreen),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            label,
+            style: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _RoutePoint extends StatelessWidget {
+  const _RoutePoint({
+    required this.icon,
+    required this.title,
+    required this.name,
+    required this.floor,
+  });
+
+  final IconData icon;
+  final String title;
+  final String name;
+  final String floor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, color: AppColors.primaryGreen, size: 22),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title,
+                  style: const TextStyle(
+                      color: AppColors.textMuted, fontSize: 12)),
+              const SizedBox(height: 2),
+              Text(name,
+                  style: const TextStyle(fontWeight: FontWeight.w700)),
+              Text(floor,
+                  style: const TextStyle(
+                      color: AppColors.textMuted, fontSize: 12)),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

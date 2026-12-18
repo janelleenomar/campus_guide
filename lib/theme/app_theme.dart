@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  static const Color primaryGreen = Color(0xFF145A3A);
-  static const Color darkGreen = Color(0xFF0B3D2E);
-  static const Color secondaryGreen = Color(0xFF287A50);
-  static const Color lightGreen = Color(0xFFE5F2E9);
-  static const Color paleGreen = Color(0xFFF3F8F3);
-  static const Color warmWhite = Color(0xFFFAFBF8);
+  static const Color primaryGreen = Color(0xFF168044);
+  static const Color darkGreen = Color(0xFF103D2B);
+  static const Color secondaryGreen = Color(0xFF2C9256);
+  static const Color lightGreen = Color(0xFFE4F3E8);
+  static const Color paleGreen = Color(0xFFF1F7F2);
+  static const Color warmWhite = Color(0xFFF8FAF8);
   static const Color textDark = Color(0xFF202B24);
   static const Color textMuted = Color(0xFF78847C);
-  static const Color border = Color(0xFFE2EAE3);
+  static const Color border = Color(0xFFE4ECE6);
   static const Color accentGold = Color(0xFFD6B45A);
 
   const AppColors._();
@@ -63,8 +63,8 @@ class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: Colors.white,
         indicatorColor: AppColors.lightGreen,
-        elevation: 8,
-        height: 68,
+        elevation: 0,
+        height: 70,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => TextStyle(
@@ -92,7 +92,7 @@ class AppTheme {
           minimumSize: const Size(48, 50),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: BorderRadius.circular(18),
           ),
           textStyle: const TextStyle(fontWeight: FontWeight.w700),
         ),
@@ -103,7 +103,7 @@ class AppTheme {
           side: const BorderSide(color: AppColors.border),
           minimumSize: const Size(48, 48),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: BorderRadius.circular(18),
           ),
         ),
       ),
@@ -117,15 +117,15 @@ class AppTheme {
         hintStyle: const TextStyle(color: AppColors.textMuted),
         labelStyle: const TextStyle(color: AppColors.textMuted),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15),
+          borderRadius: BorderRadius.circular(18),
           borderSide: BorderSide(color: outline),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15),
+          borderRadius: BorderRadius.circular(18),
           borderSide: BorderSide(color: outline),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15),
+          borderRadius: BorderRadius.circular(18),
           borderSide: const BorderSide(
             color: AppColors.primaryGreen,
             width: 1.5,

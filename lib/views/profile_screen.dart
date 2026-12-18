@@ -57,7 +57,7 @@ class ProfileScreen extends StatelessWidget {
             final initial = displayName.characters.first.toUpperCase();
 
             return SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -67,7 +67,7 @@ class ProfileScreen extends StatelessWidget {
                       children: [
                         CircleAvatar(
                           radius: 48,
-                          backgroundColor: AppColors.lightGreen,
+                          backgroundColor: AppColors.paleGreen,
                           child: Text(
                             initial,
                             style: TextStyle(
@@ -84,7 +84,8 @@ class ProfileScreen extends StatelessWidget {
                           displayName,
                           style: const TextStyle(
                             fontSize: 22,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.textDark,
                           ),
                         ),
 
@@ -157,7 +158,7 @@ class ProfileScreen extends StatelessWidget {
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: AppColors.lightGreen,
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(17),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -225,13 +226,13 @@ class ProfileScreen extends StatelessWidget {
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: Colors.grey.shade200),
+        borderRadius: BorderRadius.circular(17),
+        side: const BorderSide(color: AppColors.border),
       ),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         leading: CircleAvatar(
-          backgroundColor: AppColors.lightGreen,
+          backgroundColor: AppColors.paleGreen,
           child: Icon(icon, color: AppColors.primaryGreen),
         ),
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),

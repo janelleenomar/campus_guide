@@ -54,8 +54,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             label: 'Map',
           ),
           NavigationDestination(
-            icon: Icon(Icons.grid_view_outlined),
-            selectedIcon: Icon(Icons.grid_view_rounded),
+            icon: Icon(Icons.place_outlined),
+            selectedIcon: Icon(Icons.place_rounded),
             label: 'Locations',
           ),
           NavigationDestination(

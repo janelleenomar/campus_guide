@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/destination.dart';
 import '../viewmodels/destination_viewmodel.dart';
+import '../theme/app_theme.dart';
 import 'destination_details_screen.dart';
 
 class LocationsScreen extends StatefulWidget {
@@ -111,11 +112,11 @@ class _LocationsScreenState extends State<LocationsScreen> {
               children: [
                 // Page heading
                 const Text(
-                  'Explore Locations',
+                  'Locations',
                   style: TextStyle(
                     fontSize: 26,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF202A24),
+                    color: AppColors.textDark,
                   ),
                 ),
 
@@ -126,7 +127,7 @@ class _LocationsScreenState extends State<LocationsScreen> {
                   'around campus.',
                   style: TextStyle(
                     fontSize: 14,
-                    color: Colors.grey.shade600,
+                    color: AppColors.textMuted,
                     height: 1.4,
                   ),
                 ),
@@ -139,7 +140,7 @@ class _LocationsScreenState extends State<LocationsScreen> {
                   onChanged: _viewModel.searchDestinations,
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
-                    hintText: 'Search campus locations',
+                    hintText: 'Search locations...',
                     prefixIcon: const Icon(
                       Icons.search_rounded,
                       color: Color(0xFF21834A),
@@ -158,16 +159,16 @@ class _LocationsScreenState extends State<LocationsScreen> {
                     fillColor: Colors.white,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(15),
-                      borderSide: const BorderSide(color: Color(0xFFE4EAE5)),
+                      borderSide: const BorderSide(color: AppColors.border),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(15),
-                      borderSide: const BorderSide(color: Color(0xFFE4EAE5)),
+                      borderSide: const BorderSide(color: AppColors.border),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(15),
                       borderSide: const BorderSide(
-                        color: Color(0xFF21834A),
+                        color: AppColors.primaryGreen,
                         width: 1.5,
                       ),
                     ),
@@ -197,19 +198,19 @@ class _LocationsScreenState extends State<LocationsScreen> {
                             _selectedCategory = category;
                           });
                         },
-                        selectedColor: const Color(0xFF21834A),
+                        selectedColor: AppColors.primaryGreen,
                         backgroundColor: Colors.white,
                         labelStyle: TextStyle(
                           color: isSelected
                               ? Colors.white
-                              : const Color(0xFF526157),
+                              : AppColors.textMuted,
                           fontWeight: FontWeight.w600,
                           fontSize: 12,
                         ),
                         side: BorderSide(
                           color: isSelected
-                              ? const Color(0xFF21834A)
-                              : const Color(0xFFE1E8E2),
+                              ? AppColors.primaryGreen
+                              : AppColors.border,
                         ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(22),
@@ -231,7 +232,7 @@ class _LocationsScreenState extends State<LocationsScreen> {
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF202A24),
+                        color: AppColors.textDark,
                       ),
                     ),
 
@@ -240,7 +241,7 @@ class _LocationsScreenState extends State<LocationsScreen> {
                       '${destinations.length == 1 ? 'location' : 'locations'}',
                       style: TextStyle(
                         fontSize: 12,
-                        color: Colors.grey.shade600,
+                        color: AppColors.textMuted,
                       ),
                     ),
                   ],
@@ -277,7 +278,7 @@ class _LocationsScreenState extends State<LocationsScreen> {
       color: Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(17),
-        side: const BorderSide(color: Color(0xFFE9EEEA)),
+        side: const BorderSide(color: AppColors.border),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(17),
@@ -291,12 +292,12 @@ class _LocationsScreenState extends State<LocationsScreen> {
                 width: 52,
                 height: 52,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE8F3E9),
+                  color: AppColors.paleGreen,
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Icon(
                   _getCategoryIcon(destination.category),
-                  color: const Color(0xFF176B3A),
+                  color: AppColors.primaryGreen,
                   size: 26,
                 ),
               ),
@@ -315,7 +316,7 @@ class _LocationsScreenState extends State<LocationsScreen> {
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF202A24),
+                        color: AppColors.textDark,
                       ),
                     ),
 
@@ -325,7 +326,7 @@ class _LocationsScreenState extends State<LocationsScreen> {
                       '${destination.building} • ${destination.floor}',
                       style: TextStyle(
                         fontSize: 12,
-                        color: Colors.grey.shade600,
+                        color: AppColors.textMuted,
                       ),
                     ),
 
@@ -337,7 +338,7 @@ class _LocationsScreenState extends State<LocationsScreen> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF0F5F0),
+                        color: AppColors.paleGreen,
                         borderRadius: BorderRadius.circular(7),
                       ),
                       child: Text(
@@ -355,10 +356,13 @@ class _LocationsScreenState extends State<LocationsScreen> {
 
               const SizedBox(width: 8),
 
-              Icon(
-                Icons.chevron_right_rounded,
-                color: Colors.grey.shade500,
-                size: 24,
+              IconButton(
+                tooltip: _viewModel.isSaved(destination.id) ? 'Remove bookmark' : 'Save location',
+                onPressed: () => _viewModel.toggleSaved(destination.id),
+                icon: Icon(
+                  _viewModel.isSaved(destination.id) ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                  color: AppColors.primaryGreen, size: 21,
+                ),
               ),
             ],
           ),
@@ -378,13 +382,13 @@ class _LocationsScreenState extends State<LocationsScreen> {
               height: 85,
               width: 85,
               decoration: const BoxDecoration(
-                color: Color(0xFFF0F5F0),
+                color: AppColors.paleGreen,
                 shape: BoxShape.circle,
               ),
               child: const Icon(
                 Icons.location_off_outlined,
                 size: 42,
-                color: Color(0xFF8A9A8E),
+                color: AppColors.textMuted,
               ),
             ),
 
@@ -396,7 +400,7 @@ class _LocationsScreenState extends State<LocationsScreen> {
               style: const TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF202A24),
+                color: AppColors.textDark,
               ),
             ),
 
@@ -409,7 +413,7 @@ class _LocationsScreenState extends State<LocationsScreen> {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13,
-                color: Colors.grey.shade600,
+                color: AppColors.textMuted,
                 height: 1.4,
               ),
             ),
