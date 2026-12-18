@@ -68,4 +68,24 @@
 <!-- Removed the unbuilt North elevator symbol and the obsolete elevator-lobby label. -->
 <rect x="320" y="20" width="160" height="110" fill="#f6faf7"/>
 <rect x="380" y="680" width="45" height="210" fill="#f6faf7"/>
+
+<!-- Updated 16th-floor room labels -->
+<rect x="118" y="461" width="60" height="26" fill="#dcefe0"/>
+<text x="148" y="474" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#000000">1601</text>
+<rect x="503" y="478" width="60" height="26" fill="#dcefe0"/>
+<text x="533" y="491" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#000000">1602</text>
+<rect x="118" y="736" width="60" height="26" fill="#dcefe0"/>
+<text x="148" y="749" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#000000">1603</text>
+<rect x="498" y="1077" width="60" height="26" fill="#dcefe0"/>
+<text x="528" y="1090" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#000000">1604</text>
+<rect x="118" y="1075" width="60" height="26" fill="#dcefe0"/>
+<text x="148" y="1088" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#000000">1605</text>
+<rect x="497" y="1335" width="60" height="26" fill="#dcefe0"/>
+<text x="527" y="1348" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#000000">1606</text>
+<rect x="113" y="1311" width="60" height="26" fill="#dcefe0"/>
+<text x="143" y="1324" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#000000">1607</text>
+<rect x="498" y="1667" width="60" height="26" fill="#dcefe0"/>
+<text x="528" y="1680" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#000000">1608</text>
+<rect x="113" y="1584" width="60" height="26" fill="#dcefe0"/>
+<text x="143" y="1597" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#000000">1609</text>
 </svg>

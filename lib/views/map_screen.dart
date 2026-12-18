@@ -37,6 +37,22 @@ class _MapScreenState extends State<MapScreen> {
     'Facilities',
   ];
 
+  // Show only categories that actually exist on the selected floor.
+  // This prevents users from selecting a category that has no locations
+  // on the current floor.
+  List<String> get _availableFilters {
+    final floorDestinations = _viewModel.allDestinations.where(
+      (destination) => destination.floor == _selectedFloor,
+    );
+
+    return _filters.where((filter) {
+      return filter == 'All' ||
+          floorDestinations.any(
+            (destination) => destination.category == filter,
+          );
+    }).toList();
+  }
+
   final List<String> _floors = FloorMapRepository.allFloors;
 
   @override
@@ -137,6 +153,11 @@ class _MapScreenState extends State<MapScreen> {
 
                     setState(() {
                       _selectedFloor = floor;
+
+                      // Start with all destinations whenever the floor changes.
+                      // A category selected on another floor may hide valid
+                      // locations on this floor.
+                      _selectedFilter = 'All';
                     });
 
                     _resetZoom();
@@ -213,7 +234,7 @@ class _MapScreenState extends State<MapScreen> {
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
-            children: _filters.map((filter) {
+            children: _availableFilters.map((filter) {
               final isSelected = _selectedFilter == filter;
 
               return Padding(
