@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-
 import '../models/destination.dart';
-import '../theme/app_theme.dart';
 import '../viewmodels/destination_viewmodel.dart';
 import '../widgets/campus_guide_brand_mark.dart';
 import 'destination_details_screen.dart';
